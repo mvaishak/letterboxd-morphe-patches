@@ -27,7 +27,7 @@ public final class ModWelcome {
     private ModWelcome() {}
 
     /** Bump every time {@link #BODY} changes so returning users see it once more. */
-    private static final int BUILD = 17;
+    private static final int BUILD = 18;
     private static final String KEY = "welcome_build";
 
     private static final String TITLE = "What's new";
@@ -37,56 +37,21 @@ public final class ModWelcome {
 
     // Short bullets, section name on its own line, and a blank line between sections.
     private static final String BODY =
-            "## Letterboxd Morphe patches v3.1.0\n"
+            "## Letterboxd Mods update\n"
             + "\n"
-            + "This release adds streaming offers, film alerts, external ratings, and more artwork options. All patches now support Letterboxd 3.6.9.\n"
-            + "\n"
-            + "To open Letterboxd Mods, long-press the settings gear on your profile, or long-press the app icon and select Letterboxd Mods.\n"
-            + "\n"
-            + "### Streaming offers and alerts\n"
-            + "\n"
-            + "With the Where to Watch patch installed, you can choose streaming services across regions and open available offers directly from a film’s page.\n"
-            + "\n"
-            + "- Open the streaming service picker in Settings, choose a region, and select your services.\n"
-            + "- Open a film’s Where to Watch section to see matching offers.\n"
-            + "- Tap an offer to open it.\n"
-            + "- Choose Set alert to get notified when the film becomes available on your selected services. Use Remove alert to cancel it.\n"
-            + "\n"
-            + "### Film release reminders\n"
-            + "\n"
-            + "The new Film release alerts patch lets you save reminders for upcoming release dates.\n"
-            + "\n"
-            + "Open a film’s Release alerts option, select the releases you want to follow, and save your choices. Allow notifications when prompted.\n"
-            + "\n"
-            + "Manage your saved reminders in Mods → Film Pages → Release alerts.\n"
-            + "\n"
-            + "### External ratings\n"
-            + "\n"
-            + "Show scores from IMDb, Rotten Tomatoes critics and audiences, Metacritic, TMDB, and Trakt beneath streaming availability.\n"
-            + "\n"
-            + "Open Mods → Film Pages → External ratings, connect your MDBList API key, select the rating sources you want, and tap Save choices. The setup screen includes a link to MDBList Preferences to get your key.\n"
-            + "\n"
-            + "### Rotating profile backdrops\n"
-            + "\n"
-            + "Your profile backdrop can now rotate daily or whenever you open your profile.\n"
-            + "\n"
-            + "With Custom artwork installed, open Mods → Artwork & appearance → Change backdrop. Choose Rotate images, add at least 2 backdrops, select Daily or On profile open, and tap Save rotation.\n"
+            + "### Film page editor\n"
+            + "- Open Mods → Film Pages → Film page sections. Preview your layout on The Matrix, choose which sections and detail tabs to show, then tap Done.\n"
+            + "- Where to Watch and External ratings can be shown or hidden independently.\n"
             + "\n"
             + "### TMDB title logos\n"
+            + "- In Mods → Artwork & appearance, set Title logo language to follow the app language, use the original film language, or choose a language.\n"
+            + "- In the local Get artworks picker, open Logos to filter, preview, and save a logo for one film. Use More options → Clear custom logo to return to the default.\n"
             + "\n"
-            + "Display a film’s title artwork on its page when TMDB has a logo available.\n"
+            + "### Navigation and settings\n"
+            + "- Done and Discard close the film preview and return to Mods. Release alerts and Feature Guide return to Mods with the native arrow or the Back gesture. Back dismisses reset confirmations.\n"
+            + "- Mods shows why dependent settings are disabled. Open Mods → Help & About → What's new to read these notes again.\n"
             + "\n"
-            + "Open Mods → Artwork & appearance, connect TMDB, and enable Use TMDB title logos.\n"
-            + "\n"
-            + "### Notification history and backups\n"
-            + "\n"
-            + "Review saved alerts through the new notification bell and tap an entry to reopen its film.\n"
-            + "\n"
-            + "Mods backups now include streaming selections and alerts. Open Mods → Backup & Reset → Export Mods backup and choose the sections to save. Use Import Mods backup to restore selected sections.\n"
-            + "\n"
-            + "### Compatibility fix\n"
-            + "\n"
-            + "Fixed an Appearance resource conflict that prevented patched APKs from building on Letterboxd 3.6.9. Existing supported versions remain available.";
+            + "To open Letterboxd Mods, long-press the settings gear on your profile, or long-press the app icon and select Letterboxd Mods.";
 
     /** Permanent closer — every release. New-to-this-version users still need this. */
     private static final String FOOTER =
@@ -94,6 +59,14 @@ public final class ModWelcome {
 
     private static volatile boolean shown = false;
     private static volatile boolean scheduled = false;
+
+    static void open(Context context) {
+        show(context, null);
+    }
+
+    private static void show(Context context, Runnable onDismiss) {
+        ModDialog.show(context, TITLE, format(context), "Got it", null, null, null, onDismiss);
+    }
 
     /** Injected at the top of {@code MainActivity.onResume} (fires repeatedly — guarded). */
     public static void maybeShow(final Activity activity) {
@@ -116,12 +89,7 @@ public final class ModWelcome {
                             return;
                         }
                         shown = true;
-                        ModDialog.show(activity, TITLE, format(activity), "Got it", null, null, null,
-                                new Runnable() {
-                                    @Override public void run() {
-                                        Prefs.putString(KEY, String.valueOf(BUILD));
-                                    }
-                                });
+                        show(activity, () -> Prefs.putString(KEY, String.valueOf(BUILD)));
                     } catch (Throwable t) {
                         scheduled = false;
                     }

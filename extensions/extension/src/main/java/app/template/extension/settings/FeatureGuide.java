@@ -10,6 +10,9 @@ final class FeatureGuide {
                 + "Pick from TMDB with a v3 API key, or paste a direct HTTPS image URL. On your own profile, use "
                 + "Change backdrop. In Artwork & appearance, choose Automatic to use Letterboxd’s picker when "
                 + "available, Always use local artwork to use the Mods picker, or Off to turn off local overrides.");
+        view.guideEntry("Title logos",
+                "In Artwork & appearance, choose Title logo language for automatic logos. In the local artwork "
+                + "picker, open Logos to choose one for a film. Clear custom logo from More options to use the default again.");
         view.guideEntry("Appearance and Material You",
                 "With Appearance installed on Android 12+, pick Pure black (OLED) or change the Accent colour in Mods. "
                 + "The separate Material You theme patch follows your wallpaper and disables OLED and the nav bar match.");
@@ -33,8 +36,9 @@ final class FeatureGuide {
                 "With IMDb trivia (personal) installed on Letterboxd 3.6.7, swipe the film tabs past Releases. "
                 + "Tap Trivia, use the category filters or Load more, and tap a spoiler to reveal it. "
                 + "The film needs an IMDb link and a connection. The first entries can load while you browse the film page.");
-        view.guideEntry("Runtime and Where to Watch",
-                "Use Runtime as 1h 47m to show hours and minutes. Turn on Hide Where to Watch to remove the film’s streaming list.");
+        view.guideEntry("Runtime and film page sections",
+                "Use Runtime as 1h 47m to show hours and minutes. Open Film page sections to preview your layout on The Matrix. "
+                        + "Where to Watch and External ratings can be shown independently. Tap Done to save your changes.");
         view.guideEntry("Open in player",
                 "Enable Open in player and choose Stremio or Nuvio. Install that player, then tap the icon next to Trailer on a film page.");
         view.guideEntry("Smoother credits",

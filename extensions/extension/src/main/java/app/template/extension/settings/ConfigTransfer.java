@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 
 import app.template.extension.alerts.AlertBackup;
 import app.template.extension.artwork.ArtworkStore;
+import app.template.extension.artwork.TitleLogoLanguage;
 import app.template.extension.watch.WatchPreferences;
 
 import org.json.JSONException;
@@ -49,9 +50,12 @@ public final class ConfigTransfer {
         KEYS.put(Prefs.KEY_HIDE_SPONSORED_SPOTLIGHT, BOOL);
         KEYS.put(Prefs.KEY_ARTWORK_MODE, STR);
         KEYS.put(Prefs.KEY_TMDB_TITLE_LOGOS, BOOL);
+        KEYS.put(Prefs.KEY_TMDB_LOGO_LANGUAGE, STR);
         KEYS.put(Prefs.KEY_SHOW_ADULT_POSTERS, BOOL);
         KEYS.put(Prefs.KEY_IMDB_TRIVIA, BOOL);
         KEYS.put(Prefs.KEY_HIDE_WHERE_TO_WATCH, BOOL);
+        KEYS.put(Prefs.KEY_FILM_HIDDEN_SECTIONS, STR);
+        KEYS.put(Prefs.KEY_FILM_HIDDEN_TABS, STR);
         KEYS.put(Prefs.KEY_EXTERNAL_RATINGS_ENABLED, BOOL);
         KEYS.put(Prefs.KEY_EXTERNAL_RATINGS_SOURCES, STR);
         KEYS.put(Prefs.KEY_RUNTIME_HHMM, BOOL);
@@ -189,6 +193,8 @@ public final class ConfigTransfer {
         switch (key) {
             case Prefs.KEY_ARTWORK_MODE:
                 return oneOf(v, "automatic", "local", "off");
+            case Prefs.KEY_TMDB_LOGO_LANGUAGE:
+                return oneOf(v, TitleLogoLanguage.APP, TitleLogoLanguage.ORIGINAL) || v.matches("[a-z]{2}");
             case Prefs.KEY_THEME_SURFACE:
                 return v.isEmpty() || v.equals("stock") || v.equals("oled");
             case Prefs.KEY_NAV_INDICATOR:

@@ -63,6 +63,7 @@ internal val modSettingsResourcePatch = resourcePatch {
                 document.createElement("activity").apply {
                     setAttribute("android:name", SETTINGS_ACTIVITY)
                     setAttribute("android:exported", "false")
+                    setAttribute("android:enableOnBackInvokedCallback", "true")
                     setAttribute("android:label", "@string/$LABEL_STRING")
                     // A platform theme: framework android.preference.* needs the
                     // ?android:attr/preference*Style chain that Theme.Material defines.
@@ -151,6 +152,20 @@ internal object WhereToWatchOnViewCreatedFingerprint : Fingerprint(
     definingClass = "Lcom/letterboxd/letterboxd/ui/fragments/film/WhereToWatchFragment;",
     name = "onViewCreated",
     accessFlags = listOf(AccessFlags.PUBLIC),
+    returnType = "V",
+    parameters = listOf("Landroid/view/View;", "Landroid/os/Bundle;"),
+)
+
+internal object FilmPageOnViewCreatedFingerprint : Fingerprint(
+    definingClass = "Lcom/letterboxd/letterboxd/ui/fragments/film/FilmFragment;",
+    name = "onViewCreated",
+    returnType = "V",
+    parameters = listOf("Landroid/view/View;", "Landroid/os/Bundle;"),
+)
+
+internal object FilmDetailsOnViewCreatedFingerprint : Fingerprint(
+    definingClass = "Lcom/letterboxd/letterboxd/ui/fragments/film/FilmExtraDetailsFragment;",
+    name = "onViewCreated",
     returnType = "V",
     parameters = listOf("Landroid/view/View;", "Landroid/os/Bundle;"),
 )
@@ -356,6 +371,15 @@ val modSettingsPatch = bytecodePatch(
                 "invoke-static { p0 }, Lapp/template/extension/settings/HideSections;->enforceWhereToWatch(Landroidx/fragment/app/Fragment;)V",
             )
         }
+
+        FilmPageOnViewCreatedFingerprint.method.addInstruction(
+            0,
+            "invoke-static { p1 }, Lapp/template/extension/settings/FilmSections;->bindPage(Landroid/view/View;)V",
+        )
+        FilmDetailsOnViewCreatedFingerprint.method.addInstruction(
+            0,
+            "invoke-static { p1 }, Lapp/template/extension/settings/FilmSections;->bindTabs(Landroid/view/View;)V",
+        )
 
         // "Open in player" — off by default.
         runCatching {

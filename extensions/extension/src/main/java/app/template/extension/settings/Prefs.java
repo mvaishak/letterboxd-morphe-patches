@@ -30,6 +30,7 @@ public final class Prefs {
     public static final String KEY_IMDB_TRIVIA = "imdb_trivia";
     public static final String KEY_ARTWORK_MODE = "artwork_mode";
     public static final String KEY_TMDB_TITLE_LOGOS = "tmdb_title_logos";
+    public static final String KEY_TMDB_LOGO_LANGUAGE = "tmdb_logo_language";
     static final String KEY_SHOW_ADULT_POSTERS = "show_adult_posters";
     private static boolean adultPostersAvailable;
 
@@ -50,6 +51,8 @@ public final class Prefs {
 
     // "Hide Where to Watch"
     public static final String KEY_HIDE_WHERE_TO_WATCH = "hide_where_to_watch";
+    public static final String KEY_FILM_HIDDEN_SECTIONS = "film_hidden_sections";
+    public static final String KEY_FILM_HIDDEN_TABS = "film_hidden_tabs";
     public static final String KEY_EXTERNAL_RATINGS_ENABLED = "external_ratings_enabled";
     public static final String KEY_EXTERNAL_RATINGS_SOURCES = "external_ratings_sources";
 
@@ -166,7 +169,7 @@ public final class Prefs {
 
     /** Whether the film page's "Where to watch" section should be hidden. Off by default. */
     public static boolean hideWhereToWatch() {
-        return getBoolean(KEY_HIDE_WHERE_TO_WATCH, false);
+        return !FilmSections.sectionShown("wheretowatch");
     }
 
     /** Whether the "Open in player" button should be shown. Off by default. */

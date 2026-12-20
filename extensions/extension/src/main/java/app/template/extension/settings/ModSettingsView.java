@@ -10,6 +10,7 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -19,6 +20,7 @@ import android.widget.TextView;
  * and tinted with the chosen accent. Writes to the same {@link Prefs} store the patches read.
  */
 final class ModSettingsView extends ScrollView {
+    private static final String UNAVAILABLE_HINT = "mods-unavailable-hint";
 
     private static final String[] NAV_LABELS = {
             "Stock", "No pill", "No pill, white icon", "No pill, accent icon", "Accent pill",
@@ -86,18 +88,9 @@ final class ModSettingsView extends ScrollView {
 
         header("Appearance");
         if (ProfileBadge.available()) {
-            LinearLayout row = (LinearLayout) actionRow("Profile badge",
+            column.addView(actionRow("Profile badge",
                     "Choose the badge you see on your profile",
-                    () -> new ProfileBadgeDialog(ctx, accent).show());
-            int icon = ctx.getResources().getIdentifier("chevron_right", "drawable", ctx.getPackageName());
-            if (icon != 0) {
-                android.widget.ImageView arrow = new android.widget.ImageView(ctx);
-                arrow.setImageResource(icon);
-                arrow.setColorFilter(0xFF99AABB);
-                arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                row.addView(arrow, new LinearLayout.LayoutParams(dp(22), dp(22)));
-            }
-            column.addView(row);
+                    () -> new ProfileBadgeDialog(ctx, accent).show()));
         }
         if (app.template.extension.artwork.ArtworkHooks.available() && ctx instanceof ModSettingsActivity) {
             column.addView(actionRow("Artwork & appearance", "Posters, backdrops, and title logos",
@@ -207,15 +200,10 @@ final class ModSettingsView extends ScrollView {
                 "Remove the Video Store promo row from the Films tab",
                 Prefs.KEY_HIDE_VIDEO_STORE, false, true));
         header("Film Pages");
-        column.addView(toggleRow("Hide Where to Watch",
-                "Remove the \"Where to watch\" section from a film's page",
-                Prefs.KEY_HIDE_WHERE_TO_WATCH, false, false));
-        if (app.template.extension.trivia.ImdbTrivia.available()) {
-            column.addView(toggleRow("IMDb trivia", "Show a Trivia tab on film pages",
-                    Prefs.KEY_IMDB_TRIVIA, true, false));
-        }
+        column.addView(actionRow("Film page sections", "Choose visible sections and detail tabs",
+                () -> FilmSectionsEditor.open(ctx)));
         if (ctx instanceof ModSettingsActivity) {
-            column.addView(actionRow("External ratings", "Show selected ratings below streaming availability",
+            column.addView(actionRow("External ratings", "Choose rating sources to show on film pages",
                     () -> ExternalRatingsUi.open((ModSettingsActivity) ctx)));
         }
         if (app.template.extension.alerts.ReleaseAlerts.available() && ctx instanceof ModSettingsActivity) {
@@ -247,11 +235,12 @@ final class ModSettingsView extends ScrollView {
                     }
                 });
         column.addView(streamingAppRow);
-        setRowEnabled(streamingAppRow, Prefs.getBoolean(Prefs.KEY_OPEN_IN_PLAYER, false));
+        setRowAvailability(streamingAppRow, Prefs.getBoolean(Prefs.KEY_OPEN_IN_PLAYER, false)
+                ? null : "Turn on Open in player");
         openInPlayer.setOnToggle(new PillToggle.OnToggle() {
             @Override public void onToggle(boolean checked) {
                 Prefs.putBoolean(Prefs.KEY_OPEN_IN_PLAYER, checked);
-                setRowEnabled(streamingAppRow, checked);
+                setRowAvailability(streamingAppRow, checked ? null : "Turn on Open in player");
             }
         });
 
@@ -354,6 +343,8 @@ final class ModSettingsView extends ScrollView {
 
         header("Help & About");
         if (ctx instanceof ModSettingsActivity) {
+            column.addView(actionRow("What's new", "View the notes shown after an update",
+                    () -> ModWelcome.open(ctx)));
             column.addView(actionRow("Feature Guide", "How to use the patches and answers to common questions",
                     ((ModSettingsActivity) ctx)::openFeatureGuide));
         }
@@ -379,6 +370,14 @@ final class ModSettingsView extends ScrollView {
     private View actionRow(String title, String subtitle, final Runnable onClick) {
         LinearLayout row = rowBase();
         row.addView(titleBlock(title, subtitle), textLp());
+        int icon = ctx.getResources().getIdentifier("chevron_right", "drawable", ctx.getPackageName());
+        if (icon != 0) {
+            ImageView arrow = new ImageView(ctx);
+            arrow.setImageResource(icon);
+            arrow.setColorFilter(SurfaceColors.secondaryText(ctx));
+            arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            row.addView(arrow, new LinearLayout.LayoutParams(dp(22), dp(22)));
+        }
         row.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { onClick.run(); }
         });
@@ -551,22 +550,36 @@ final class ModSettingsView extends ScrollView {
 
     /**
      * The three rating-reveal rows below the master toggle nest: "Reveal animation" is only
-     * meaningful once "Cover" isn't the plain text link, "Confetti color" only once the animation
-     * is actually Confetti, and both collapse if the master toggle is off. Re-run after any of
-     * the three inputs (master toggle, cover, animation) changes.
+     * meaningful with an animated cover, and "Confetti color" needs the Confetti animation.
      */
     private void refreshRevealRows() {
-        boolean enabled = Prefs.getBoolean(Prefs.KEY_HIDE_RATINGS_ENABLED, true);
-        boolean animationApplies = enabled && !"link".equals(Prefs.getString(Prefs.KEY_HIDE_RATINGS_STYLE, "panel"));
-        boolean confettiColorApplies = animationApplies && "confetti".equals(Prefs.revealAnimation());
-        setRowEnabled(revealRow, enabled);
-        setRowEnabled(animationRow, animationApplies);
-        setRowEnabled(confettiColorRow, confettiColorApplies);
+        String coverHint = Prefs.getBoolean(Prefs.KEY_HIDE_RATINGS_ENABLED, true)
+                ? null : "Turn on Hide ratings until watched";
+        String animationHint = coverHint;
+        if (animationHint == null && "link".equals(Prefs.getString(Prefs.KEY_HIDE_RATINGS_STYLE, "panel")))
+            animationHint = "Choose an animated cover";
+        String confettiHint = animationHint;
+        if (confettiHint == null && !"confetti".equals(Prefs.revealAnimation()))
+            confettiHint = "Choose the Confetti animation";
+        setRowAvailability(revealRow, coverHint);
+        setRowAvailability(animationRow, animationHint);
+        setRowAvailability(confettiColorRow, confettiHint);
     }
 
-    private void setRowEnabled(View row, boolean enabled) {
-        if (row == null) return;
-        row.setAlpha(enabled ? 1f : 0.4f);
+    private void setRowAvailability(View view, String reason) {
+        LinearLayout row = (LinearLayout) view;
+        LinearLayout labels = (LinearLayout) row.getChildAt(0);
+        TextView hint = labels.findViewWithTag(UNAVAILABLE_HINT);
+        if (hint == null) {
+            hint = subtitle("");
+            hint.setTag(UNAVAILABLE_HINT);
+            labels.addView(hint);
+        }
+        boolean enabled = reason == null;
+        hint.setText(reason);
+        hint.setVisibility(enabled ? View.GONE : View.VISIBLE);
+        row.getChildAt(1).setAlpha(enabled ? 1f : 0.65f);
+        row.setEnabled(enabled);
         row.setClickable(enabled);
     }
 
@@ -596,18 +609,20 @@ final class ModSettingsView extends ScrollView {
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
         block.addView(t);
 
-        if (subtitle != null) {
-            TextView s = new TextView(ctx);
-            s.setText(subtitle);
-            s.setTextColor(0xFF9AA0A6);
-            s.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            slp.topMargin = dp(2);
-            s.setLayoutParams(slp);
-            block.addView(s);
-        }
+        if (subtitle != null) block.addView(subtitle(subtitle));
         return block;
+    }
+
+    private TextView subtitle(String text) {
+        TextView subtitle = new TextView(ctx);
+        subtitle.setText(text);
+        subtitle.setTextColor(SurfaceColors.secondaryText(ctx));
+        subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.topMargin = dp(2);
+        subtitle.setLayoutParams(params);
+        return subtitle;
     }
 
     private LinearLayout.LayoutParams textLp() {
