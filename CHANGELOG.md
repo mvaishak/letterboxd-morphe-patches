@@ -1,3 +1,22 @@
+## [3.2.0-dev.1](https://github.com/mvaishak/letterboxd-morphe-patches/compare/v3.1.1...v3.2.0-dev.1)
+
+### Film page editor
+- Open Mods → Film Pages → Film page sections. Preview your layout on The Matrix, choose which sections and detail tabs to show, then tap Done.
+- Where to Watch and External ratings can be shown or hidden independently.
+
+### TMDB title logos
+- In Mods → Artwork & appearance, set Title logo language to follow the app language, use the original film language, or choose a language.
+- In the local Get artworks picker, open Logos to filter, preview, and save a logo for one film. Use More options → Clear custom logo to return to the default.
+
+### Navigation and settings
+- Done and Discard close the film preview and return to Mods. Release alerts and Feature Guide return to Mods with the native arrow or the Back gesture. Back dismisses reset confirmations.
+- Mods shows why dependent settings are disabled. Open Mods → Help & About → What's new to read these notes again.
+
+To open Letterboxd Mods, long-press the settings gear on your profile, or long-press the app icon and select Letterboxd Mods.
+
+**View all releases (Stable & Dev):**
+https://github.com/mvaishak/letterboxd-morphe-patches/releases
+
 ## [3.1.1](https://github.com/mvaishak/letterboxd-morphe-patches/compare/v3.1.0...v3.1.1) (2026-11-26)
 
 ### 🐛 Bug Fixes
