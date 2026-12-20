@@ -1,3 +1,26 @@
+## [3.2.0-dev.2](https://github.com/mvaishak/letterboxd-morphe-patches/compare/v3.2.0-dev.1...v3.2.0-dev.2)
+
+### Letterboxd 3.6.14
+- All patches support 3.6.14 without forcing compatibility. Open a list’s More menu, choose Clone, and save to open your copy.
+
+### IMDb film details
+- With IMDb trivia (personal) enabled, swipe past Releases for Parents Guide and Technical Specs. Enabled IMDb tabs start loading while you browse. Parents Guide groups scene warnings by category and uses the same filters as Trivia.
+
+### Film page editor
+- Open Mods → Film Pages → Film page sections to preview your layout on The Matrix. Choose which sections and tabs to show, including separate controls for Where to Watch and External ratings. Done saves your choices and Discard closes the preview.
+
+### TMDB title logos
+- Open Mods → Artwork & appearance → Title logo language to follow the app language, use the original film language, or choose a language.
+- In Get artworks, open Logos to filter, preview, and save a logo for a film. Use More options → Clear custom logo to return to the default.
+
+### Navigation and settings
+- Release alerts and Feature Guide return to Mods with the arrow or Back gesture. Back dismisses reset confirmations. Mods explains disabled settings, and Help & About → What's new reopens these notes.
+
+To open Letterboxd Mods, long-press the settings gear on your profile, or long-press the app icon and select Letterboxd Mods.
+
+**View all releases (Stable & Dev):**
+https://github.com/mvaishak/letterboxd-morphe-patches/releases
+
 ## [3.2.0-dev.1](https://github.com/mvaishak/letterboxd-morphe-patches/compare/v3.1.1...v3.2.0-dev.1)
 
 ### Film page editor

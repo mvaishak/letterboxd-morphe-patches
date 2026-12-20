@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "3.2.0-dev.1",
+  "version": "3.2.0-dev.2",
   "patches": [
     {
       "name": "Adult posters",
@@ -27,6 +27,13 @@
             },
             {
               "version": "3.6.9",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "3.6.14",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -119,6 +126,13 @@
               "isExperimental": false,
               "minSdk": null,
               "description": null
+            },
+            {
+              "version": "3.6.14",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
             }
           ]
         }
@@ -148,6 +162,13 @@
             },
             {
               "version": "3.6.9",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "3.6.14",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -198,6 +219,13 @@
             },
             {
               "version": "3.6.9",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "3.6.14",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -279,6 +307,13 @@
               "isExperimental": false,
               "minSdk": null,
               "description": null
+            },
+            {
+              "version": "3.6.14",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
             }
           ]
         }
@@ -341,7 +376,7 @@
     },
     {
       "name": "IMDb trivia (personal)",
-      "description": "Shows categorized IMDb trivia for the current film. Enable only for authorized personal use.",
+      "description": "Adds IMDb Trivia, Parents Guide, and Technical Specs tabs to film pages. Enable only for authorized personal use.",
       "default": false,
       "dependencies": [
         "BytecodePatch"
@@ -364,6 +399,13 @@
             },
             {
               "version": "3.6.9",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "3.6.14",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -472,6 +514,13 @@
               "isExperimental": false,
               "minSdk": null,
               "description": null
+            },
+            {
+              "version": "3.6.14",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
             }
           ]
         }
@@ -503,6 +552,13 @@
             },
             {
               "version": "3.6.9",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "3.6.14",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -554,6 +610,13 @@
               "isExperimental": false,
               "minSdk": null,
               "description": null
+            },
+            {
+              "version": "3.6.14",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
             }
           ]
         }
@@ -587,6 +650,13 @@
             },
             {
               "version": "3.6.9",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "3.6.14",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
