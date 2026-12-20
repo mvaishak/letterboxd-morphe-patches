@@ -27,7 +27,7 @@ public final class ModWelcome {
     private ModWelcome() {}
 
     /** Bump every time {@link #BODY} changes so returning users see it once more. */
-    private static final int BUILD = 18;
+    private static final int BUILD = 19;
     private static final String KEY = "welcome_build";
 
     private static final String TITLE = "What's new";
@@ -39,17 +39,21 @@ public final class ModWelcome {
     private static final String BODY =
             "## Letterboxd Mods update\n"
             + "\n"
+            + "### Letterboxd 3.6.14\n"
+            + "- All patches support 3.6.14 without forcing compatibility. Open a list’s More menu, choose Clone, and save to open your copy.\n"
+            + "\n"
+            + "### IMDb film details\n"
+            + "- With IMDb trivia (personal) enabled, swipe past Releases for Parents Guide and Technical Specs. Enabled IMDb tabs start loading while you browse. Parents Guide groups scene warnings by category and uses the same filters as Trivia.\n"
+            + "\n"
             + "### Film page editor\n"
-            + "- Open Mods → Film Pages → Film page sections. Preview your layout on The Matrix, choose which sections and detail tabs to show, then tap Done.\n"
-            + "- Where to Watch and External ratings can be shown or hidden independently.\n"
+            + "- Open Mods → Film Pages → Film page sections to preview your layout on The Matrix. Choose which sections and tabs to show, including separate controls for Where to Watch and External ratings. Done saves your choices and Discard closes the preview.\n"
             + "\n"
             + "### TMDB title logos\n"
-            + "- In Mods → Artwork & appearance, set Title logo language to follow the app language, use the original film language, or choose a language.\n"
-            + "- In the local Get artworks picker, open Logos to filter, preview, and save a logo for one film. Use More options → Clear custom logo to return to the default.\n"
+            + "- Open Mods → Artwork & appearance → Title logo language to follow the app language, use the original film language, or choose a language.\n"
+            + "- In Get artworks, open Logos to filter, preview, and save a logo for a film. Use More options → Clear custom logo to return to the default.\n"
             + "\n"
             + "### Navigation and settings\n"
-            + "- Done and Discard close the film preview and return to Mods. Release alerts and Feature Guide return to Mods with the native arrow or the Back gesture. Back dismisses reset confirmations.\n"
-            + "- Mods shows why dependent settings are disabled. Open Mods → Help & About → What's new to read these notes again.\n"
+            + "- Release alerts and Feature Guide return to Mods with the arrow or Back gesture. Back dismisses reset confirmations. Mods explains disabled settings, and Help & About → What's new reopens these notes.\n"
             + "\n"
             + "To open Letterboxd Mods, long-press the settings gear on your profile, or long-press the app icon and select Letterboxd Mods.";
 

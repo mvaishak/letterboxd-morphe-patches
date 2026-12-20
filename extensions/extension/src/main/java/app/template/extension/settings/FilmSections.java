@@ -20,8 +20,8 @@ public final class FilmSections {
             "Where to Watch", "Showtimes and tickets", "Statistics", "News", "Film details",
             "Reviews", "Related films", "Similar films", "Recent stories", "Open in", "External ratings"
     };
-    public static final String[] TAB_KEYS = {"cast", "crew", "details", "genre", "releases", "trivia"};
-    public static final String[] TAB_LABELS = {"Cast", "Crew", "Details", "Genre", "Releases", "Trivia"};
+    public static final String[] TAB_KEYS = {"cast", "crew", "details", "genre", "releases", "trivia", "parents guide", "technical specs"};
+    public static final String[] TAB_LABELS = {"Cast", "Crew", "Details", "Genre", "Releases", "Trivia", "Parents Guide", "Technical Specs"};
     private static final int WATCH_TAG = 0x4d465701;
     private static final int TABS_TAG = 0x4d465702;
     private static final int ORIGINAL_VISIBILITY_TAG = 0x4d465703;
@@ -131,25 +131,26 @@ public final class FilmSections {
         }
         if (!(tabs.getChildAt(0) instanceof ViewGroup)) return;
         ViewGroup strip = (ViewGroup) tabs.getChildAt(0);
+        int count = Math.min(tabs.getTabCount(), strip.getChildCount());
+        if (count == 0) return;
+        boolean[] shown = new boolean[count];
         int first = -1;
-        for (int i = 0; i < tabs.getTabCount(); i++) {
+        for (int i = 0; i < count; i++) {
             TabLayout.Tab tab = tabs.getTabAt(i);
             CharSequence label = tab == null ? null : tab.getText();
-            boolean show = label == null || tabShown(label.toString().toLowerCase(java.util.Locale.ROOT));
-            if (show && first < 0) first = i;
-            if (i < strip.getChildCount()) {
-                View child = strip.getChildAt(i);
-                overrideVisibility(child, show ? null : View.GONE);
-            }
+            shown[i] = label == null || tabShown(label.toString().toLowerCase(java.util.Locale.ROOT));
+            if (shown[i] && first < 0) first = i;
         }
-        if (first < 0 && tabs.getTabCount() > 0 && strip.getChildCount() > 0) {
-            strip.getChildAt(0).setVisibility(View.VISIBLE);
+        // Some films omit native tabs. Keep one tab selectable if all those present are hidden.
+        if (first < 0) {
             first = 0;
+            shown[first] = true;
+        }
+        for (int i = 0; i < count; i++) {
+            overrideVisibility(strip.getChildAt(i), shown[i] ? null : View.GONE);
         }
         int selected = tabs.getSelectedTabPosition();
-        if (first >= 0 && selected >= 0 && selected < strip.getChildCount()
-                && strip.getChildAt(selected).getVisibility() == View.GONE)
-            tabs.selectTab(tabs.getTabAt(first));
+        if (selected < 0 || (selected < count && !shown[selected])) tabs.selectTab(tabs.getTabAt(first));
     }
 
     public static void refreshEditor(View root) {

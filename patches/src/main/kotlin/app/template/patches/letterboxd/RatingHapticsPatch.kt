@@ -35,7 +35,7 @@ val ratingHapticsPatch = bytecodePatch(
             name = "Letterboxd",
             packageName = "com.letterboxd.letterboxd",
             apkFileType = ApkFileType.APK,
-            targets = listOf(AppTarget(version = "3.6.7"), AppTarget(version = "3.6.9")),
+            targets = listOf(AppTarget(version = "3.6.7"), AppTarget(version = "3.6.9"), AppTarget(version = "3.6.14")),
         ),
     )
     dependsOn(modSettingsPatch)

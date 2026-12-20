@@ -32,9 +32,10 @@ final class FeatureGuide {
                 + "Apply Hide ads in Morphe to stop AdMob banners in the app.");
 
         view.header("Film Pages");
-        view.guideEntry("IMDb trivia",
-                "With IMDb trivia (personal) installed on Letterboxd 3.6.7, swipe the film tabs past Releases. "
-                + "Tap Trivia, use the category filters or Load more, and tap a spoiler to reveal it. "
+        view.guideEntry("IMDb film details",
+                "With IMDb trivia (personal) installed, swipe the film tabs past Releases. "
+                + "Open Trivia for film facts, Parents Guide for scene warnings, or Technical Specs for format details. "
+                + "Filter by category in Trivia or Parents Guide. In Parents Guide, tap Show more scenes under a category to expand it. Tap a covered spoiler to reveal it. "
                 + "The film needs an IMDb link and a connection. The first entries can load while you browse the film page.");
         view.guideEntry("Runtime and film page sections",
                 "Use Runtime as 1h 47m to show hours and minutes. Open Film page sections to preview your layout on The Matrix. "

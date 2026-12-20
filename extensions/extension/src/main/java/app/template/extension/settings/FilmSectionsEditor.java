@@ -276,7 +276,7 @@ public final class FilmSectionsEditor {
     private static int visibleTabs(Session session) {
         int count = 0;
         for (String key : FilmSections.TAB_KEYS)
-            if ((ImdbTrivia.available() || !"trivia".equals(key)) && !session.hiddenTabs.contains(key)) count++;
+            if (ImdbTrivia.tabAvailable(key) && !session.hiddenTabs.contains(key)) count++;
         return count;
     }
 
@@ -373,7 +373,7 @@ public final class FilmSectionsEditor {
             controls.addView(heading);
             for (int i = 0; i < FilmSections.TAB_KEYS.length; i++) {
                 String key = FilmSections.TAB_KEYS[i];
-                if ("trivia".equals(key) && !ImdbTrivia.available()) continue;
+                if (!ImdbTrivia.tabAvailable(key)) continue;
                 controls.addView(control(root.getContext(), session, key, FilmSections.TAB_LABELS[i],
                         session.hiddenTabs, true), controlParams(root.getContext()));
             }
