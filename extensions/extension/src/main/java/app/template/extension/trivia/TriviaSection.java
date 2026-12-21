@@ -9,6 +9,8 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.util.TypedValue;
 import androidx.core.graphics.ColorUtils;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -32,10 +34,12 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 import androidx.fragment.app.Fragment;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.divider.MaterialDivider;
+import app.template.extension.settings.Prefs;
 import app.template.extension.ui.LoadingIndicator;
 
 import java.net.URI;
@@ -72,6 +76,8 @@ public final class TriviaSection extends Fragment {
     private View empty;
     private Button more;
     private Button retry;
+    private Button servicePicker;
+    private MusicService musicService;
     private LoadingIndicator progress;
     private LoadingIndicator moreProgress;
     private LinearLayout moreRow;
@@ -133,6 +139,15 @@ public final class TriviaSection extends Fragment {
         root.addView(filterScroll);
         filterScroll.setVisibility(View.GONE);
 
+        if (tab == ImdbTitleTab.SOUNDTRACK) {
+            Prefs.load(context);
+            musicService = MusicService.fromKey(Prefs.getString(Prefs.KEY_MUSIC_SERVICE, ""));
+            servicePicker = detailAction(context, serviceLabel());
+            servicePicker.setOnClickListener(this::showMusicServices);
+            servicePicker.setVisibility(View.GONE);
+            root.addView(servicePicker, new LinearLayout.LayoutParams(-2, -2));
+        }
+
         rows = column(context);
         root.addView(rows);
         empty = emptyView(inflater);
@@ -185,7 +200,7 @@ public final class TriviaSection extends Fragment {
         filterScroll = null;
         status = null;
         empty = null;
-        more = retry = null;
+        more = retry = servicePicker = null;
         progress = moreProgress = null;
         moreRow = null;
         current = null;
@@ -256,6 +271,7 @@ public final class TriviaSection extends Fragment {
         boolean inlineSource = tab == ImdbTitleTab.TECHNICAL_SPECS && complete && !matching.isEmpty();
         header.setVisibility(inlineSource ? View.GONE : View.VISIBLE);
         int visible = matching.size();
+        if (servicePicker != null) servicePicker.setVisibility(matching.isEmpty() ? View.GONE : View.VISIBLE);
         switch (tab) {
             case PARENTS_GUIDE:
                 renderGuide(matching);
@@ -264,12 +280,14 @@ public final class TriviaSection extends Fragment {
                 renderSpecs(matching, inlineSource);
                 break;
             default:
-                visible = renderTriviaRows(matching, loading);
+                visible = renderPagedRows(matching, loading);
                 break;
         }
         String count = "";
         if (tab == ImdbTitleTab.TRIVIA) {
             count = matching.size() == 1 ? "1 entry" : matching.size() + " entries";
+        } else if (tab == ImdbTitleTab.SOUNDTRACK) {
+            count = matching.size() == 1 ? "1 song" : matching.size() + " songs";
         } else if (tab == ImdbTitleTab.PARENTS_GUIDE) {
             int scenes = 0;
             for (ImdbTriviaPage.Item item : matching) if (!item.summary) scenes++;
@@ -290,7 +308,7 @@ public final class TriviaSection extends Fragment {
         else status.setText("Couldn’t load " + tab.loadLabel() + " from IMDb.");
     }
 
-    private int renderTriviaRows(List<ImdbTriviaPage.Item> matching, boolean loading) {
+    private int renderPagedRows(List<ImdbTriviaPage.Item> matching, boolean loading) {
         int visible = Math.min(limit, matching.size());
         // Retain rows that are still in place; append in the film's existing vertical scroll.
         int common = 0;
@@ -302,7 +320,7 @@ public final class TriviaSection extends Fragment {
         }
         for (int i = common; i < visible; i++) {
             ImdbTriviaPage.Item item = matching.get(i);
-            rows.addView(row(item));
+            rows.addView(tab == ImdbTitleTab.SOUNDTRACK ? soundtrackRow(item, i > 0) : row(item));
             renderedIds.add(item.id);
         }
         boolean hasLocalRows = visible < matching.size();
@@ -313,6 +331,66 @@ public final class TriviaSection extends Fragment {
         moreRow.setVisibility(hasLocalRows || waitingForRows ? View.VISIBLE : View.GONE);
         moreProgress.setLoading(waitingForRows && !hasLocalRows);
         return visible;
+    }
+
+    private String serviceLabel() {
+        return "Search on " + musicService.label + " ▾";
+    }
+
+    private void showMusicServices(View anchor) {
+        PopupMenu menu = new PopupMenu(anchor.getContext(), anchor);
+        for (MusicService option : MusicService.values()) {
+            menu.getMenu().add(0, option.ordinal(), 0, option.label).setCheckable(true)
+                    .setChecked(option == musicService);
+        }
+        menu.getMenu().setGroupCheckable(0, true, true);
+        menu.setOnMenuItemClickListener(item -> {
+            musicService = MusicService.values()[item.getItemId()];
+            Prefs.putString(Prefs.KEY_MUSIC_SERVICE, musicService.key);
+            servicePicker.setText(serviceLabel());
+            return true;
+        });
+        menu.show();
+    }
+
+    private View soundtrackRow(ImdbTriviaPage.Item song, boolean separated) {
+        Context context = rows.getContext();
+        LinearLayout item = column(context);
+        if (separated) addDivider(item, 0, 0);
+
+        LinearLayout row = new LinearLayout(context);
+        row.setMinimumHeight(dp(context, 48));
+        row.setPadding(0, dp(context, 12), 0, dp(context, 12));
+        TypedValue ripple = new TypedValue();
+        if (context.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)
+                && ripple.resourceId != 0) {
+            row.setBackgroundResource(ripple.resourceId);
+        }
+        row.setFocusable(true);
+        row.setScreenReaderFocusable(true);
+        row.setOnClickListener(view -> open(musicService.searchUrl(song.text, song.note)));
+        ViewCompat.replaceAccessibilityAction(row, AccessibilityActionCompat.ACTION_CLICK,
+                "Search for " + song.text, (view, args) -> view.performClick());
+
+        LinearLayout details = column(context);
+        details.addView(detailHeading(context, song.text, false));
+        if (!song.note.isEmpty()) {
+            TextView credits = text(context, song.note, "MetadataBody");
+            credits.setPadding(0, dp(context, 4), 0, 0);
+            details.addView(credits);
+        }
+        row.addView(details, new LinearLayout.LayoutParams(0, -2, 1));
+
+        TextView arrow = text(context, "↗", "TextAppearance.Letterboxd.BodyMedium");
+        arrow.setTypeface(Typeface.DEFAULT);
+        arrow.setTextSize(18);
+        arrow.setTextColor(appColor(context, "textColorSecondary", arrow.getCurrentTextColor()));
+        arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams arrowParams = new LinearLayout.LayoutParams(-2, -2);
+        arrowParams.setMarginStart(dp(context, 12));
+        row.addView(arrow, arrowParams);
+        item.addView(row, new LinearLayout.LayoutParams(-1, -2));
+        return item;
     }
 
     private void renderGuide(List<ImdbTriviaPage.Item> matching) {
@@ -605,18 +683,19 @@ public final class TriviaSection extends Fragment {
         Context context = inflater.getContext();
         int layout = resource(context, "view_empty", "layout");
         int titleId = resource(context, "empty_title_view", "id");
+        String message = tab == ImdbTitleTab.SOUNDTRACK ? "No soundtrack credits on IMDb" : "No " + tab.key;
         if (layout != 0 && titleId != 0) {
             View view = inflater.inflate(layout, root, false);
             TextView title = view.findViewById(titleId);
             if (title != null) {
-                title.setText("No " + tab.key);
+                title.setText(message);
                 View quote = view.findViewById(resource(context, "empty_quote_view", "id"));
                 if (quote != null) quote.setVisibility(View.GONE);
                 view.setMinimumHeight(dp(context, 112));
                 return view;
             }
         }
-        TextView fallback = text(context, "No " + tab.key, "Action.Label");
+        TextView fallback = text(context, message, "Action.Label");
         fallback.setGravity(android.view.Gravity.CENTER);
         fallback.setMinimumHeight(dp(context, 112));
         return fallback;

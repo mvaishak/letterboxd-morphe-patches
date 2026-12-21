@@ -34,9 +34,12 @@ final class FeatureGuide {
         view.header("Film Pages");
         view.guideEntry("IMDb film details",
                 "With IMDb trivia (personal) installed, swipe the film tabs past Releases. "
-                + "Open Trivia for film facts, Parents Guide for scene warnings, or Technical Specs for format details. "
+                + "Open Trivia for film facts, Parents Guide for scene warnings, Technical Specs for format details, or Soundtrack for song credits and music searches. "
                 + "Filter by category in Trivia or Parents Guide. In Parents Guide, tap Show more scenes under a category to expand it. Tap a covered spoiler to reveal it. "
                 + "The film needs an IMDb link and a connection. The first entries can load while you browse the film page.");
+        view.guideEntry("Soundtrack searches",
+                "In Soundtrack, use Search on to choose a music service. Tap a song to search on that service. "
+                + "The choice applies to other films. Song credits load when you open the tab.");
         view.guideEntry("Runtime and film page sections",
                 "Use Runtime as 1h 47m to show hours and minutes. Open Film page sections to preview your layout on The Matrix. "
                         + "Where to Watch and External ratings can be shown independently. Tap Done to save your changes.");

@@ -2,6 +2,18 @@
 
 Trivia sits immediately after Releases in the film details tab bar. On narrow screens, swipe the tab bar left to reach it. The IMDb trivia switch in Letterboxd Mods controls whether it appears.
 
+## Soundtrack
+
+Swipe the film details tabs to **Soundtrack** to see IMDb’s song credits.
+Use **Search on** to choose a music service, then tap a song. The choice is
+saved across films. The app searches by song title and credited performer
+when available, using YouTube by default. You can also choose YouTube Music,
+Spotify, or Apple Music. The links open the service’s search results.
+
+Soundtrack loads on demand and has the same source link, in-memory cache,
+and retry flow as the other IMDb tabs. Its visibility is managed under
+**Film page sections** in Letterboxd Mods.
+
 ## How it works
 
 Letterboxd 3.6.7 creates its details tabs in a Material TabLayout. A coroutine removes empty Cast and Crew tabs and checks that their tags are the app's own enum. The patch adds Trivia after that coroutine finishes. The normal selection handler clears the previous tab's decorations, then hands Trivia to an AndroidX child fragment in the same content container as Releases. The other tabs keep their original handling. A restored Trivia child can recover the selection before the native tab loop runs, and its saved state keeps the filter and row limit.

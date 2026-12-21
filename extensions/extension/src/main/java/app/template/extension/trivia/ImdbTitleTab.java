@@ -6,7 +6,8 @@ import java.util.Locale;
 enum ImdbTitleTab {
     TRIVIA("Trivia", "trivia"),
     PARENTS_GUIDE("Parents Guide", "parentalguide"),
-    TECHNICAL_SPECS("Technical Specs", "technical");
+    TECHNICAL_SPECS("Technical Specs", "technical"),
+    SOUNDTRACK("Soundtrack", "soundtrack");
 
     final String label;
     final String key;

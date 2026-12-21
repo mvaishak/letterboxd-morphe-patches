@@ -317,6 +317,28 @@ final class ModSettingsView extends ScrollView {
             }
         });
 
+        if (app.template.extension.translation.AutoTranslation.available()) {
+            header("Translation");
+            column.addView(toggleRow("Automatically translate reviews",
+                    "Translate reviews as you scroll", app.template.extension.translation.AutoTranslation.REVIEWS, false, false));
+            column.addView(toggleRow("Automatically translate comments",
+                    "Translate comments as you scroll", app.template.extension.translation.AutoTranslation.COMMENTS, false, false));
+            String[] languages = app.template.extension.translation.AutoTranslation.languageCodes();
+            String[] labels = new String[languages.length];
+            for (int i = 0; i < languages.length; i++) {
+                labels[i] = app.template.extension.translation.AutoTranslation.languageLabel(languages[i]);
+            }
+            column.addView(choiceRow("Translation language", "Language models may need to download",
+                    app.template.extension.translation.AutoTranslation.languageLabel(Prefs.getString(
+                            app.template.extension.translation.AutoTranslation.LANGUAGE, "app")),
+                    () -> new ChoiceDialog(ctx, "Translation language", labels, languages,
+                            Prefs.getString(app.template.extension.translation.AutoTranslation.LANGUAGE, "app"),
+                            accent, value -> {
+                                Prefs.putString(app.template.extension.translation.AutoTranslation.LANGUAGE, value);
+                                rebuildAndRestart();
+                            }).show()));
+        }
+
         header("Backup & Reset");
         column.addView(actionRow("Export Mods backup",
                 "Choose what to save to a file",

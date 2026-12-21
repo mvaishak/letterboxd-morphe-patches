@@ -369,9 +369,19 @@ final class ImdbTriviaPage {
 
     private void inspectDetails() {
         inspecting = true;
-        String script = tab == ImdbTitleTab.TECHNICAL_SPECS ? ImdbDetailMarkup.TECHNICAL
-                : "window.__morpheParentsMayClick = " + (SystemClock.elapsedRealtime() >= allowPaginationAt)
-                        + "; " + ImdbDetailMarkup.PARENTS;
+        boolean mayClick = SystemClock.elapsedRealtime() >= allowPaginationAt;
+        String script;
+        switch (tab) {
+            case TECHNICAL_SPECS:
+                script = ImdbDetailMarkup.TECHNICAL;
+                break;
+            case SOUNDTRACK:
+                script = "window.__morpheSoundtrackMayClick = " + mayClick + "; " + ImdbDetailMarkup.SOUNDTRACK;
+                break;
+            default:
+                script = "window.__morpheParentsMayClick = " + mayClick + "; " + ImdbDetailMarkup.PARENTS;
+                break;
+        }
         web.evaluateJavascript(script, value -> {
             inspecting = false;
             if (closed || collecting) return;

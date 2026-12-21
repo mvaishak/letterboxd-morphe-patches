@@ -20,8 +20,8 @@ public final class FilmSections {
             "Where to Watch", "Showtimes and tickets", "Statistics", "News", "Film details",
             "Reviews", "Related films", "Similar films", "Recent stories", "Open in", "External ratings"
     };
-    public static final String[] TAB_KEYS = {"cast", "crew", "details", "genre", "releases", "trivia", "parents guide", "technical specs"};
-    public static final String[] TAB_LABELS = {"Cast", "Crew", "Details", "Genre", "Releases", "Trivia", "Parents Guide", "Technical Specs"};
+    public static final String[] TAB_KEYS = {"cast", "crew", "details", "genre", "releases", "trivia", "parents guide", "technical specs", "soundtrack"};
+    public static final String[] TAB_LABELS = {"Cast", "Crew", "Details", "Genre", "Releases", "Trivia", "Parents Guide", "Technical Specs", "Soundtrack"};
     private static final int WATCH_TAG = 0x4d465701;
     private static final int TABS_TAG = 0x4d465702;
     private static final int ORIGINAL_VISIBILITY_TAG = 0x4d465703;

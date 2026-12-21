@@ -98,3 +98,30 @@ test('reports partial results when expansion never adds the requested scenes', (
     assert.equal(guideResult.partial, true);
     assert.equal(page.clicks, 1);
 });
+
+test('keeps song credits and waits for IMDb soundtrack pagination', () => {
+    const soundtrack = java.match(/String SOUNDTRACK = """([\s\S]*?)""";/)[1].replaceAll('\\\\n', '\\n');
+    const song = (title, ...lines) => ({
+        querySelector: () => ({ textContent: title }),
+        querySelectorAll: () => lines.map(innerText => ({ innerText })),
+    });
+    const tracks = [song('Song A', 'Performed by Artist A', 'Written by Writer A')];
+    let buttons = { click() { buttons = null; } };
+    const root = { querySelectorAll: () => tracks, querySelector: () => buttons };
+    const window = { __morpheSoundtrackMayClick: true };
+    const document = { querySelector: () => ({ querySelector: () => root }) };
+    const read = () => JSON.parse(vm.runInNewContext(soundtrack, { window, document }));
+    const initial = read();
+    assert.equal(initial.done, false);
+    assert.equal(initial.partial, true);
+    assert.deepEqual(initial.sections, [{
+        key: 'Soundtrack',
+        texts: [{ text: 'Song A', note: 'Performed by Artist A\nWritten by Writer A' }],
+    }]);
+    assert.equal(read().done, false);
+    tracks.push(song('Song B'));
+    const complete = read();
+    assert.equal(complete.done, true);
+    assert.equal(complete.partial, false);
+    assert.deepEqual(complete.sections[0].texts[1], { text: 'Song B', note: '' });
+});

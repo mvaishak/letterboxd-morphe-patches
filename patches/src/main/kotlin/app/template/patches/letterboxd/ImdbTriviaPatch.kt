@@ -42,7 +42,7 @@ private val triviaSelectTab = Fingerprint(
 @Suppress("unused")
 val imdbTriviaPatch = bytecodePatch(
     name = "IMDb trivia (personal)",
-    description = "Adds IMDb Trivia, Parents Guide, and Technical Specs tabs to film pages. Enable only for authorized personal use.",
+    description = "Adds IMDb Trivia, Parents Guide, Technical Specs, and Soundtrack tabs to film pages. Enable only for authorized personal use.",
     default = false,
 ) {
     compatibleWith(

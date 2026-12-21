@@ -27,7 +27,7 @@ public final class ModWelcome {
     private ModWelcome() {}
 
     /** Bump every time {@link #BODY} changes so returning users see it once more. */
-    private static final int BUILD = 19;
+    private static final int BUILD = 20;
     private static final String KEY = "welcome_build";
 
     private static final String TITLE = "What's new";
@@ -40,17 +40,24 @@ public final class ModWelcome {
             "## Letterboxd Mods update\n"
             + "\n"
             + "### Letterboxd 3.6.14\n"
-            + "- All patches support 3.6.14 without forcing compatibility. Open a list’s More menu, choose Clone, and save to open your copy.\n"
+            + "- All patches support 3.6.14. To copy a list and open your copy, choose Clone from the list’s More menu and save.\n"
             + "\n"
             + "### IMDb film details\n"
-            + "- With IMDb trivia (personal) enabled, swipe past Releases for Parents Guide and Technical Specs. Enabled IMDb tabs start loading while you browse. Parents Guide groups scene warnings by category and uses the same filters as Trivia.\n"
+            + "Enable IMDb trivia (personal) in Morphe, then swipe past Releases on a film page. Trivia, Parents Guide, and Technical Specs can load while you browse the film page.\n"
+            + "\n"
+            + "- Trivia. Read film facts and filter entries by category.\n"
+            + "- Parents Guide. Browse scene warnings by category and reveal spoilers individually.\n"
+            + "- Technical Specs. See format details such as runtime, aspect ratio, and sound mix.\n"
+            + "- Soundtrack. Read song credits, choose a service under Search on, and tap a song. Choose from YouTube, YouTube Music, Spotify, or Apple Music.\n"
+            + "\n"
+            + "### Automatic translation\n"
+            + "- Enable Automatic translation on Letterboxd 3.6.14 for Translate all on supported review and comment lists. Under Mods → Translation, choose a language and turn on automatic translation as you scroll for reviews, comments, or both.\n"
             + "\n"
             + "### Film page editor\n"
             + "- Open Mods → Film Pages → Film page sections to preview your layout on The Matrix. Choose which sections and tabs to show, including separate controls for Where to Watch and External ratings. Done saves your choices and Discard closes the preview.\n"
             + "\n"
             + "### TMDB title logos\n"
-            + "- Open Mods → Artwork & appearance → Title logo language to follow the app language, use the original film language, or choose a language.\n"
-            + "- In Get artworks, open Logos to filter, preview, and save a logo for a film. Use More options → Clear custom logo to return to the default.\n"
+            + "- In Mods → Artwork & appearance → Title logo language, follow the app language, use the original film language, or choose a language. In Get artworks → Logos, filter, preview, and save a logo for a film. Use More options → Clear custom logo to return to the default.\n"
             + "\n"
             + "### Navigation and settings\n"
             + "- Release alerts and Feature Guide return to Mods with the arrow or Back gesture. Back dismisses reset confirmations. Mods explains disabled settings, and Help & About → What's new reopens these notes.\n"

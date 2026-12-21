@@ -27,6 +27,7 @@ public final class Prefs {
     public static final String KEY_HIDE_VIDEO_STORE = "hide_video_store";
 
     public static final String KEY_HIDE_SPONSORED_SPOTLIGHT = "hide_sponsored_spotlight";
+    public static final String KEY_MUSIC_SERVICE = "music_service";
     public static final String KEY_IMDB_TRIVIA = "imdb_trivia";
     public static final String KEY_ARTWORK_MODE = "artwork_mode";
     public static final String KEY_TMDB_TITLE_LOGOS = "tmdb_title_logos";

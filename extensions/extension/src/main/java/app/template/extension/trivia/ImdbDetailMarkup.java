@@ -87,4 +87,40 @@ final class ImdbDetailMarkup {
               });
             })()
             """;
+
+    static final String SOUNDTRACK = """
+            (() => {
+              const main = document.querySelector('main');
+              const root = main?.querySelector('[data-testid="sub-section"]');
+              const tracks = [];
+              for (const row of root?.querySelectorAll('li[data-testid="list-item"]') || []) {
+                const text = row.querySelector('.ipc-metadata-list-item__label')?.textContent.trim();
+                if (!text) continue;
+                const credits = [...row.querySelectorAll('.ipc-html-content-inner-div')]
+                  .map(credit => credit.innerText.trim()).filter(Boolean);
+                tracks.push({text, note: credits.join('\\n')});
+              }
+
+              const state = window.__morpheSoundtrack ||= {clicks: 0, pending: null};
+              const button = root?.querySelector('.pagination-container button.ipc-see-more__button');
+              const now = Date.now();
+              if (state.pending && tracks.length > state.pending.count) state.pending = null;
+              if (window.__morpheSoundtrackMayClick && button && !button.disabled
+                  && !state.pending && state.clicks < 24) {
+                state.pending = {count: tracks.length, at: now};
+                state.clicks++;
+                button.click();
+              }
+              const waiting = !!state.pending && now - state.pending.at < 8000;
+              const partial = !!(button || state.pending);
+              const empty = !root && /don't have any soundtracks for this title/i.test(main?.innerText || '');
+              return JSON.stringify({
+                sections: tracks.length ? [{key: 'Soundtrack', texts: tracks}] : [],
+                empty,
+                partial,
+                done: empty || (tracks.length > 0 && !!window.__morpheSoundtrackMayClick
+                  && !waiting && (!button || !!state.pending || state.clicks >= 24))
+              });
+            })()
+            """;
 }
