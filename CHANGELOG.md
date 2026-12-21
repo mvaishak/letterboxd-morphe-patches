@@ -1,3 +1,33 @@
+## [3.2.0-dev.3](https://github.com/mvaishak/letterboxd-morphe-patches/compare/v3.2.0-dev.2...v3.2.0-dev.3)
+
+### Letterboxd 3.6.14
+- All patches support 3.6.14. To copy a list and open your copy, choose Clone from the list’s More menu and save.
+
+### IMDb film details
+Enable IMDb trivia (personal) in Morphe, then swipe past Releases on a film page. Trivia, Parents Guide, and Technical Specs can load while you browse the film page.
+
+- Trivia. Read film facts and filter entries by category.
+- Parents Guide. Browse scene warnings by category and reveal spoilers individually.
+- Technical Specs. See format details such as runtime, aspect ratio, and sound mix.
+- Soundtrack. Read song credits, choose a service under Search on, and tap a song. Choose from YouTube, YouTube Music, Spotify, or Apple Music.
+
+### Automatic translation
+- Enable Automatic translation on Letterboxd 3.6.14 for Translate all on supported review and comment lists. Under Mods → Translation, choose a language and turn on automatic translation as you scroll for reviews, comments, or both.
+
+### Film page editor
+- Open Mods → Film Pages → Film page sections to preview your layout on The Matrix. Choose which sections and tabs to show, including separate controls for Where to Watch and External ratings. Done saves your choices and Discard closes the preview.
+
+### TMDB title logos
+- In Mods → Artwork & appearance → Title logo language, follow the app language, use the original film language, or choose a language. In Get artworks → Logos, filter, preview, and save a logo for a film. Use More options → Clear custom logo to return to the default.
+
+### Navigation and settings
+- Release alerts and Feature Guide return to Mods with the arrow or Back gesture. Back dismisses reset confirmations. Mods explains disabled settings, and Help & About → What's new reopens these notes.
+
+To open Letterboxd Mods, long-press the settings gear on your profile, or long-press the app icon and select Letterboxd Mods.
+
+**View all releases (Stable & Dev):**
+https://github.com/mvaishak/letterboxd-morphe-patches/releases
+
 ## [3.2.0-dev.2](https://github.com/mvaishak/letterboxd-morphe-patches/compare/v3.2.0-dev.1...v3.2.0-dev.2)
 
 ### Letterboxd 3.6.14

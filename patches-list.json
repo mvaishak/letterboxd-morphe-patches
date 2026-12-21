@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "3.2.0-dev.2",
+  "version": "3.2.0-dev.3",
   "patches": [
     {
       "name": "Adult posters",
@@ -63,6 +63,34 @@
           "targets": [
             {
               "version": null,
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Automatic translation",
+      "description": "Translate all comments or reviews on supported lists, with optional automatic translation as you scroll.",
+      "default": false,
+      "dependencies": [
+        "BytecodePatch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.letterboxd.letterboxd",
+          "name": "Letterboxd",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": null,
+          "signatures": null,
+          "targets": [
+            {
+              "version": "3.6.14",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -376,7 +404,7 @@
     },
     {
       "name": "IMDb trivia (personal)",
-      "description": "Adds IMDb Trivia, Parents Guide, and Technical Specs tabs to film pages. Enable only for authorized personal use.",
+      "description": "Adds IMDb Trivia, Parents Guide, Technical Specs, and Soundtrack tabs to film pages. Enable only for authorized personal use.",
       "default": false,
       "dependencies": [
         "BytecodePatch"
