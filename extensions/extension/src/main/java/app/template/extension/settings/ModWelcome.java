@@ -27,7 +27,7 @@ public final class ModWelcome {
     private ModWelcome() {}
 
     /** Bump every time {@link #BODY} changes so returning users see it once more. */
-    private static final int BUILD = 20;
+    private static final int BUILD = 21;
     private static final String KEY = "welcome_build";
 
     private static final String TITLE = "What's new";
@@ -38,6 +38,10 @@ public final class ModWelcome {
     // Short bullets, section name on its own line, and a blank line between sections.
     private static final String BODY =
             "## Letterboxd Mods update\n"
+            + "\n"
+            + "### Film page ordering\n"
+            + "GitHub issue #36 asked to “reorganize the Details Tabs (Cast, Crew, Details...) in their favorite order.”\n"
+            + "- In Mods → Film Pages → Film page sections, use the up and down arrows to reorder sections and detail tabs. Where to Watch and External ratings can be moved independently. Tap Done to save.\n"
             + "\n"
             + "### Letterboxd 3.6.14\n"
             + "- All patches support 3.6.14. To copy a list and open your copy, choose Clone from the list’s More menu and save.\n"

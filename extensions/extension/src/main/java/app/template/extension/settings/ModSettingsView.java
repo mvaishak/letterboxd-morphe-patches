@@ -200,7 +200,7 @@ final class ModSettingsView extends ScrollView {
                 "Remove the Video Store promo row from the Films tab",
                 Prefs.KEY_HIDE_VIDEO_STORE, false, true));
         header("Film Pages");
-        column.addView(actionRow("Film page sections", "Choose visible sections and detail tabs",
+        column.addView(actionRow("Film page sections", "Show, hide, and reorder sections and detail tabs",
                 () -> FilmSectionsEditor.open(ctx)));
         if (ctx instanceof ModSettingsActivity) {
             column.addView(actionRow("External ratings", "Choose rating sources to show on film pages",

@@ -57,6 +57,8 @@ public final class ConfigTransfer {
         KEYS.put(Prefs.KEY_HIDE_WHERE_TO_WATCH, BOOL);
         KEYS.put(Prefs.KEY_FILM_HIDDEN_SECTIONS, STR);
         KEYS.put(Prefs.KEY_FILM_HIDDEN_TABS, STR);
+        KEYS.put(Prefs.KEY_FILM_SECTION_ORDER, STR);
+        KEYS.put(Prefs.KEY_FILM_TAB_ORDER, STR);
         KEYS.put(Prefs.KEY_EXTERNAL_RATINGS_ENABLED, BOOL);
         KEYS.put(Prefs.KEY_EXTERNAL_RATINGS_SOURCES, STR);
         KEYS.put(Prefs.KEY_RUNTIME_HHMM, BOOL);

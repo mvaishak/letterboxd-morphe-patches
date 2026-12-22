@@ -54,6 +54,8 @@ public final class Prefs {
     public static final String KEY_HIDE_WHERE_TO_WATCH = "hide_where_to_watch";
     public static final String KEY_FILM_HIDDEN_SECTIONS = "film_hidden_sections";
     public static final String KEY_FILM_HIDDEN_TABS = "film_hidden_tabs";
+    public static final String KEY_FILM_SECTION_ORDER = "film_section_order";
+    public static final String KEY_FILM_TAB_ORDER = "film_tab_order";
     public static final String KEY_EXTERNAL_RATINGS_ENABLED = "external_ratings_enabled";
     public static final String KEY_EXTERNAL_RATINGS_SOURCES = "external_ratings_sources";
 

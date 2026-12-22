@@ -4,6 +4,7 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.patch.stringOption
@@ -11,6 +12,7 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.template.patches.shared.Constants.COMPATIBILITY_LETTERBOXD
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction35c
 import org.w3c.dom.Element
 
 /** First index in [this] of an `invoke-*` whose target method is named [methodName]. */
@@ -168,6 +170,15 @@ internal object FilmDetailsOnViewCreatedFingerprint : Fingerprint(
     name = "onViewCreated",
     returnType = "V",
     parameters = listOf("Landroid/view/View;", "Landroid/os/Bundle;"),
+)
+
+private const val FILM_DETAIL_TAB = "Lcom/google/android/material/tabs/TabLayout\$Tab;"
+
+private val filmDetailsSelectTabFingerprint = Fingerprint(
+    definingClass = "Lcom/letterboxd/letterboxd/ui/fragments/film/FilmExtraDetailsFragment;",
+    name = "selectTab",
+    returnType = "V",
+    parameters = listOf(FILM_DETAIL_TAB),
 )
 
 /** For "Open in player" — adds the Stremio/Nuvio button beside `trailer_button`. */
@@ -379,6 +390,17 @@ val modSettingsPatch = bytecodePatch(
         FilmDetailsOnViewCreatedFingerprint.method.addInstruction(
             0,
             "invoke-static { p1 }, Lapp/template/extension/settings/FilmSections;->bindTabs(Landroid/view/View;)V",
+        )
+
+        // Store the native enum ordinal used when restoring tabs, independent of visual order.
+        val selectDetailTab = filmDetailsSelectTabFingerprint.method
+        val positionIndex = selectDetailTab.implementation!!.instructions.indexOfFirst {
+            (it as? ReferenceInstruction)?.reference?.toString() == "$FILM_DETAIL_TAB->getPosition()I"
+        }
+        check(positionIndex >= 0)
+        val positionCall = selectDetailTab.implementation!!.instructions.elementAt(positionIndex) as Instruction35c
+        selectDetailTab.replaceInstruction(positionIndex,
+            "invoke-static { v${positionCall.registerC} }, Lapp/template/extension/settings/FilmSections;->selectedTabPosition($FILM_DETAIL_TAB)I",
         )
 
         // "Open in player" — off by default.

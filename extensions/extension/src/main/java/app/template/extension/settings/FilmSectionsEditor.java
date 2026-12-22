@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
@@ -22,16 +23,20 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.FragmentActivity;
 import com.google.android.material.tabs.TabLayout;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import app.template.extension.trivia.ImdbTrivia;
-import app.template.extension.watch.RatingsRow;
 
 /** Temporary controls drawn beside the content of a real film page. */
 public final class FilmSectionsEditor {
     private static final String FILM = "https://letterboxd.com/film/the-matrix/";
+    private static final String MOVE_UP = "morphe.film.editor.up";
+    private static final String MOVE_DOWN = "morphe.film.editor.down";
     private static final String TABS_TAG = "morphe.film.editor.tabs";
     private static Session current;
 
@@ -40,6 +45,10 @@ public final class FilmSectionsEditor {
     private static final class Session {
         final Set<String> hiddenSections = new HashSet<>();
         final Set<String> hiddenTabs = new HashSet<>();
+        final List<String> initialSectionOrder = FilmSections.sectionOrder();
+        final List<String> initialTabOrder = FilmSections.tabOrder();
+        final List<String> sectionOrder = new ArrayList<>(initialSectionOrder);
+        final List<String> tabOrder = new ArrayList<>(initialTabOrder);
         final int accent;
         final Set<String> initialSections;
         final Set<String> initialTabs;
@@ -94,6 +103,14 @@ public final class FilmSectionsEditor {
 
     public static boolean active() { return current != null; }
 
+    static List<String> draftTabOrder() {
+        return current == null ? null : current.tabOrder;
+    }
+
+    static String rowTag(String key) {
+        return "morphe.film.editor." + key;
+    }
+
     private static int dp(Context context, int value) {
         return Math.round(value * context.getResources().getDisplayMetrics().density);
     }
@@ -132,7 +149,8 @@ public final class FilmSectionsEditor {
 
     private static void finish(View root, Session session, boolean save) {
         if (current != session) return;
-        if (save) FilmSections.save(session.hiddenSections, session.hiddenTabs);
+        if (save) FilmSections.save(session.hiddenSections, session.hiddenTabs,
+                session.sectionOrder, session.tabOrder);
         current = null;
         for (View control : session.controls) {
             if (control.getParent() instanceof ViewGroup)
@@ -162,12 +180,14 @@ public final class FilmSectionsEditor {
     private static void requestCancel(View root, Session session) {
         if (current != session) return;
         if (session.hiddenSections.equals(session.initialSections)
-                && session.hiddenTabs.equals(session.initialTabs)) {
+                && session.hiddenTabs.equals(session.initialTabs)
+                && session.sectionOrder.equals(session.initialSectionOrder)
+                && session.tabOrder.equals(session.initialTabOrder)) {
             finish(root, session, false);
             return;
         }
         ModDialog.show(root.getContext(), "Discard film page changes?",
-                "Your unsaved section choices will be lost.",
+                "Your unsaved film page changes will be lost.",
                 "Discard", () -> finish(root, session, false),
                 "Keep editing", null);
     }
@@ -240,7 +260,7 @@ public final class FilmSectionsEditor {
         LinearLayout container = new LinearLayout(context);
         session.controls.add(container);
         container.setOrientation(LinearLayout.VERTICAL);
-        container.setTag("morphe.film.editor." + key);
+        container.setTag(rowTag(key));
         container.setBackground(panel(context, session.accent));
         CheckBox choice = new CheckBox(context);
         choice.setText(label);
@@ -263,7 +283,13 @@ public final class FilmSectionsEditor {
             View page = container.getRootView();
             FilmSections.refreshEditor(page);
         });
-        container.addView(choice, new LinearLayout.LayoutParams(-1, dp(context, 48)));
+        LinearLayout actions = new LinearLayout(context);
+        actions.setGravity(Gravity.CENTER_VERTICAL);
+        actions.addView(choice, new LinearLayout.LayoutParams(0, -2, 1f));
+        List<String> order = tab ? session.tabOrder : session.sectionOrder;
+        actions.addView(moveButton(container, order, key, label, true));
+        actions.addView(moveButton(container, order, key, label, false));
+        container.addView(actions, new LinearLayout.LayoutParams(-1, -2));
         TextView empty = text(context, "No content for this film", 13, false);
         empty.setTextColor(SurfaceColors.secondaryText(context));
         empty.setPadding(dp(context, 16), 0, dp(context, 16), dp(context, 12));
@@ -271,6 +297,53 @@ public final class FilmSectionsEditor {
         empty.setVisibility(View.GONE);
         container.addView(empty);
         return container;
+    }
+
+    private static View moveButton(View row, List<String> order, String key, String label, boolean up) {
+        Context context = row.getContext();
+        ImageView button = new ImageView(context);
+        button.setTag(up ? MOVE_UP : MOVE_DOWN);
+        button.setContentDescription("Move " + label + (up ? " up" : " down"));
+        button.setImageDrawable(Glyphs.chevron(SurfaceColors.primaryText(context),
+                context.getResources().getDisplayMetrics().density, up));
+        button.setPadding(dp(context, 12), dp(context, 12), dp(context, 12), dp(context, 12));
+        button.setLayoutParams(new LinearLayout.LayoutParams(dp(context, 48), dp(context, 48)));
+        button.setFocusable(true);
+        android.util.TypedValue ripple = new android.util.TypedValue();
+        if (context.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true))
+            button.setBackgroundResource(ripple.resourceId);
+        button.setOnClickListener(v -> {
+            ViewGroup parent = (ViewGroup) row.getParent();
+            if (parent == null) return;
+            int neighbor = neighbor(parent, order, key, up ? -1 : 1);
+            if (neighbor < 0) return;
+            Collections.swap(order, order.indexOf(key), neighbor);
+            FilmSections.refreshEditor(row.getRootView());
+            row.post(() -> row.requestRectangleOnScreen(new Rect(0, 0, row.getWidth(), row.getHeight()), false));
+        });
+        return button;
+    }
+
+    private static int neighbor(ViewGroup parent, List<String> order, String key, int step) {
+        for (int i = order.indexOf(key) + step; i >= 0 && i < order.size(); i += step) {
+            View row = parent.findViewWithTag(rowTag(order.get(i)));
+            if (row != null && row.getParent() == parent) return i;
+        }
+        return -1;
+    }
+
+    private static void updateArrows(ViewGroup parent, List<String> order) {
+        for (String key : order) {
+            View row = parent.findViewWithTag(rowTag(key));
+            if (row == null || row.getParent() != parent) continue;
+            setArrowEnabled(row.findViewWithTag(MOVE_UP), neighbor(parent, order, key, -1) >= 0);
+            setArrowEnabled(row.findViewWithTag(MOVE_DOWN), neighbor(parent, order, key, 1) >= 0);
+        }
+    }
+
+    private static void setArrowEnabled(View button, boolean enabled) {
+        button.setEnabled(enabled);
+        button.setAlpha(enabled ? 1f : 0.35f);
     }
 
     private static int visibleTabs(Session session) {
@@ -296,13 +369,12 @@ public final class FilmSectionsEditor {
         if (!(content instanceof LinearLayout) || !content.isShown()) return;
         LinearLayout page = (LinearLayout) content;
         ensureChrome(root, page, session);
+        FilmSections.ratingsSlot(page, true);
         for (int i = 0; i < FilmSections.SECTION_KEYS.length; i++) {
             String key = FilmSections.SECTION_KEYS[i];
-            if ("external_ratings".equals(key)) continue;
-            int id = root.getResources().getIdentifier("film_" + key, "id", root.getContext().getPackageName());
-            View section = id == 0 ? null : page.findViewById(id);
+            View section = FilmSections.sectionView(page, key);
             if (section == null || section.getParent() != page) continue;
-            LinearLayout row = (LinearLayout) page.findViewWithTag("morphe.film.editor." + key);
+            LinearLayout row = (LinearLayout) page.findViewWithTag(rowTag(key));
             if (row == null) {
                 row = control(root.getContext(), session, key, FilmSections.SECTION_LABELS[i],
                         session.hiddenSections, false);
@@ -328,33 +400,8 @@ public final class FilmSectionsEditor {
                 empty.setAlpha(session.hiddenSections.contains(key) ? 0.35f : 1f);
             }
         }
-        String ratingsKey = "external_ratings";
-        int watchId = root.getResources().getIdentifier("film_wheretowatch", "id", root.getContext().getPackageName());
-        View watch = watchId == 0 ? null : page.findViewById(watchId);
-        View ratings = watch == null ? null : watch.findViewWithTag(RatingsRow.TAG);
-        ViewGroup ratingsHost = HideSections.watchContent(watch);
-        LinearLayout ratingsControl = (LinearLayout) page.findViewWithTag("morphe.film.editor." + ratingsKey);
-        if (ratingsControl == null)
-            ratingsControl = control(root.getContext(), session, ratingsKey, "External ratings",
-                    session.hiddenSections, false);
-        ViewGroup target = ratingsHost == null || ratingsHost.getVisibility() != View.VISIBLE ? page : ratingsHost;
-        int position = ratings == null ? target.getChildCount() : target.indexOfChild(ratings);
-        if (target == page && watch != null) position = page.indexOfChild(watch) + 1;
-        if (ratingsControl.getParent() != target) {
-            if (ratingsControl.getParent() instanceof ViewGroup)
-                ((ViewGroup) ratingsControl.getParent()).removeView(ratingsControl);
-            target.addView(ratingsControl, Math.max(0, Math.min(position, target.getChildCount())),
-                    controlParams(root.getContext()));
-        } else if (ratings != null && target.indexOfChild(ratingsControl) > position) {
-            target.removeView(ratingsControl);
-            target.addView(ratingsControl, position, controlParams(root.getContext()));
-        }
-        if (ratings != null) session.previewVisibility(ratings, session.hiddenSections.contains(ratingsKey));
-        View empty = ratingsControl.findViewWithTag("morphe.film.editor.empty");
-        if (empty != null) {
-            empty.setVisibility(ratings == null ? View.VISIBLE : View.GONE);
-            empty.setAlpha(session.hiddenSections.contains(ratingsKey) ? 0.35f : 1f);
-        }
+        FilmSections.reorderPage(page, session.sectionOrder, true);
+        updateArrows(page, session.sectionOrder);
     }
 
     public static void applyTabs(View root, TabLayout tabs) {
@@ -385,18 +432,22 @@ public final class FilmSectionsEditor {
         Set<String> present = new HashSet<>();
         for (int i = 0; i < tabs.getTabCount() && i < strip.getChildCount(); i++) {
             TabLayout.Tab tab = tabs.getTabAt(i);
-            String key = tab == null || tab.getText() == null ? "" :
-                    tab.getText().toString().toLowerCase(java.util.Locale.ROOT);
+            String key = tab == null ? "" : FilmSections.tabKey(tab);
             present.add(key);
             session.previewVisibility(strip.getChildAt(i), session.hiddenTabs.contains(key));
         }
-        for (String key : FilmSections.TAB_KEYS) {
-            View row = controls.findViewWithTag("morphe.film.editor." + key);
+        List<View> orderedControls = new ArrayList<>();
+        orderedControls.add(controls.getChildAt(0)); // Heading
+        for (String key : session.tabOrder) {
+            View row = controls.findViewWithTag(rowTag(key));
+            if (row != null) orderedControls.add(row);
             View empty = row == null ? null : row.findViewWithTag("morphe.film.editor.empty");
             if (empty != null) {
                 empty.setVisibility(present.contains(key) ? View.GONE : View.VISIBLE);
                 empty.setAlpha(session.hiddenTabs.contains(key) ? 0.35f : 1f);
             }
         }
+        FilmSections.orderChildren(controls, orderedControls);
+        updateArrows(controls, session.tabOrder);
     }
 }
