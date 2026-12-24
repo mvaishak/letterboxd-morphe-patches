@@ -29,7 +29,7 @@ private val customizationCompatibility = Compatibility(
     packageName = "com.letterboxd.letterboxd",
     apkFileType = ApkFileType.APK,
     appIconColor = 0xFF8000,
-    targets = listOf(AppTarget(version = "3.6.7"), AppTarget(version = "3.6.9"), AppTarget(version = "3.6.14")),
+    targets = listOf(AppTarget(version = "3.6.7"), AppTarget(version = "3.6.9"), AppTarget(version = "3.6.14"), AppTarget(version = "3.6.15")),
 )
 
 private val listActions = Fingerprint(

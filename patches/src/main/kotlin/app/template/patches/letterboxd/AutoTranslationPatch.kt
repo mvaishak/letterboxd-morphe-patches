@@ -38,7 +38,7 @@ val autoTranslationPatch = bytecodePatch(
 ) {
     compatibleWith(Compatibility(
         name = "Letterboxd", packageName = "com.letterboxd.letterboxd", apkFileType = ApkFileType.APK,
-        targets = listOf(AppTarget(version = "3.6.14")),
+        targets = listOf(AppTarget(version = "3.6.14"), AppTarget(version = "3.6.15")),
     ))
     dependsOn(modSettingsPatch)
     execute {
