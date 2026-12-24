@@ -1,3 +1,28 @@
+## [3.2.0](https://github.com/mvaishak/letterboxd-morphe-patches/compare/v3.1.1...v3.2.0)
+
+Patches and compatibility
+•  Letterboxd Mods now includes list copying, app icons, smoother credits, brighter stars, and optional rating slider haptics. Added support for Letterboxd 3.6.14 and 3.6.15. Fixed opening saved copies after cloning lists.
+
+Film page editor
+•  Preview, show, hide, and reorder sections and detail tabs. Control Where to Watch and External ratings separately.
+
+IMDb film details
+•  Renamed the IMDb patch to IMDb film details. Added Parents Guide with spoiler controls, Technical Specs, and Soundtrack. Search songs through YouTube, YouTube Music, Spotify, or Apple Music.
+
+Automatic translation
+•  Translate supported review and comment lists together, or automatically as you scroll. Choose your language under Mods → Translation.
+
+Title logos
+•  Choose a preferred language for TMDB logos. Filter, preview, save, or clear a custom logo for each film.
+
+Settings
+•  Shortened Morphe patch descriptions. Added switches for brighter stars and rating slider haptics. Improved Back navigation and explanations for disabled settings. Reopen these notes from Help & About → What's new.
+
+To open Letterboxd Mods, open your Profile tab, then press and hold the settings gear at the top. You can also press and hold the app icon and select Letterboxd Mods.
+
+**View all releases (Stable & Dev):**
+https://github.com/mvaishak/letterboxd-morphe-patches/releases
+
 ## [3.2.0-dev.6](https://github.com/mvaishak/letterboxd-morphe-patches/compare/v3.2.0-dev.5...v3.2.0-dev.6)
 
 Patches and compatibility
