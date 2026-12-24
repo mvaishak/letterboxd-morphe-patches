@@ -18,7 +18,7 @@ private fun posterGetter(owner: String, name: String) =
 @Suppress("unused")
 val adultPostersPatch = bytecodePatch(
     name = "Adult posters",
-    description = "Adds a Mods setting to show unblurred adult film posters supplied by Letterboxd.",
+    description = "Add a switch in Letterboxd Mods to show unblurred adult film posters.",
     default = false,
 ) {
     compatibleWith(

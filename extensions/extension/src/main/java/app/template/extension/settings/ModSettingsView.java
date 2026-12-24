@@ -87,6 +87,9 @@ final class ModSettingsView extends ScrollView {
                 "morphe_my_surface", "color", ctx.getPackageName()) != 0;
 
         header("Appearance");
+        column.addView(toggleRow("Brighter Watched-by stars",
+                "Make other people’s ratings on film pages easier to read",
+                Prefs.KEY_BRIGHTER_WATCHED_BY_STARS, true, true));
         if (ProfileBadge.available()) {
             column.addView(actionRow("Profile badge",
                     "Choose the badge you see on your profile",
@@ -245,6 +248,9 @@ final class ModSettingsView extends ScrollView {
         });
 
         header("Ratings & Spoilers");
+        column.addView(toggleRow("Rating slider haptics",
+                "A light vibration at each half-star as you drag",
+                Prefs.KEY_RATING_SLIDER_HAPTICS, false, false));
         final PillToggle hideRatings = new PillToggle(ctx);
         column.addView(toggleRow(hideRatings, "Hide ratings until watched",
                 "Cover a film's community rating until you mark it watched",

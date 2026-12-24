@@ -22,6 +22,8 @@ public final class Prefs {
     public static final String KEY_HIDE_RATINGS_ANIMATION = "hide_ratings_animation"; // default|crumble|confetti
     public static final String KEY_HIDE_RATINGS_CONFETTI_COLOR = "hide_ratings_confetti_color"; // accent|letterboxd
     public static final String KEY_HIDE_RATINGS_HAPTIC = "hide_ratings_haptic";
+    public static final String KEY_RATING_SLIDER_HAPTICS = "rating_slider_haptics";
+    public static final String KEY_BRIGHTER_WATCHED_BY_STARS = "brighter_watched_by_stars";
 
     // "Hide Video Store on home" — bundled into "Mod settings" itself, not its own patch.
     public static final String KEY_HIDE_VIDEO_STORE = "hide_video_store";

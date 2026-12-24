@@ -75,7 +75,7 @@ private val releaseAlertResources = resourcePatch {
 @Suppress("unused")
 val releaseAlertsPatch = bytecodePatch(
     name = "Film release alerts",
-    description = "Adds an Alert action to the film page for local notifications on selected release dates.",
+    description = "Set reminders for upcoming film releases from the film page.",
 ) {
     compatibleWith(
         Compatibility(

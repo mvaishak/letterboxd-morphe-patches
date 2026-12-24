@@ -53,7 +53,7 @@ private val watchAlertResources = resourcePatch {
 @Suppress("unused")
 val whereToWatchPatch = bytecodePatch(
     name = "Where to Watch",
-    description = "Shows JustWatch offers for streaming services you select in the film’s Availability page.",
+    description = "Show streaming offers for your selected services and country.",
 ) {
     compatibleWith(
         Compatibility(

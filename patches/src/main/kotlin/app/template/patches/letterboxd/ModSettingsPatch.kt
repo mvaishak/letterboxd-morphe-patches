@@ -5,6 +5,9 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.patch.ApkFileType
+import app.morphe.patcher.patch.AppTarget
+import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.patch.stringOption
@@ -305,17 +308,19 @@ internal object PopularConfigureTabsLambdaFingerprint : Fingerprint(
 
 @Suppress("unused")
 val modSettingsPatch = bytecodePatch(
-    name = "Mod settings",
-    description = "HOW TO OPEN: long-press the settings gear on your profile tab. — This adds a \"Letterboxd Mods\" " +
-        "screen that collects the other patches' options (theme, accent, hide ratings, hide video " +
-        "store, hide where to watch, open in player, match bottom nav, etc.) so you can change them " +
-        "inside the app instead of re-patching. Some changes apply immediately, others after a " +
-        "restart, and you'll be prompted either way.",
+    name = "Letterboxd Mods",
+    description = "Open your Profile tab, then press and hold the settings gear at the top. " +
+        "Includes list copying, app icons, smoother credits, and adjustable stars and rating haptics.",
     default = true,
 ) {
-    compatibleWith(COMPATIBILITY_LETTERBOXD)
+    compatibleWith(Compatibility(
+        name = "Letterboxd", packageName = "com.letterboxd.letterboxd", apkFileType = ApkFileType.APK,
+        targets = listOf(AppTarget(version = "3.6.7"), AppTarget(version = "3.6.9"),
+            AppTarget(version = "3.6.14"), AppTarget(version = "3.6.15")),
+    ))
 
-    dependsOn(modSettingsResourcePatch)
+    dependsOn(modSettingsResourcePatch, brighterWatchedByStarsPatch, smoothFilmCreditsTabsPatch,
+        ratingHapticsPatch, copyListsPatch, changeAppIconPatch)
 
     extendWith("extensions/extension.mpe")
 
@@ -329,13 +334,7 @@ val modSettingsPatch = bytecodePatch(
             "Tap to burst" to "burst",
         ),
         title = "Cover",
-        description = "How the hidden rating is covered, before you've changed it from the Mods " +
-            "screen. 'Frosted panel' is an opaque panel with an eye glyph; 'Tap-to-show link' is a " +
-            "plain text link under the section title; 'Shimmer' is a continuously animating " +
-            "particle field; 'Tap to burst' is a static particle field that scatters when tapped. " +
-            "The Mods screen also has a separate \"Reveal animation\" (default / crumble / " +
-            "confetti) that changes how tapping any of the three opaque covers disappears, " +
-            "independent of which one you pick here.",
+        description = "Initial rating cover. You can change the cover and reveal animation later in Letterboxd Mods.",
     )
 
     execute {

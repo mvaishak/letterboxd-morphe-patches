@@ -69,6 +69,8 @@ public final class ConfigTransfer {
         KEYS.put(Prefs.KEY_HIDE_RATINGS_ANIMATION, STR);
         KEYS.put(Prefs.KEY_HIDE_RATINGS_CONFETTI_COLOR, STR);
         KEYS.put(Prefs.KEY_HIDE_RATINGS_HAPTIC, BOOL);
+        KEYS.put(Prefs.KEY_RATING_SLIDER_HAPTICS, BOOL);
+        KEYS.put(Prefs.KEY_BRIGHTER_WATCHED_BY_STARS, BOOL);
         KEYS.put(app.template.extension.translation.AutoTranslation.REVIEWS, BOOL);
         KEYS.put(app.template.extension.translation.AutoTranslation.COMMENTS, BOOL);
         KEYS.put(app.template.extension.translation.AutoTranslation.LANGUAGE, STR);

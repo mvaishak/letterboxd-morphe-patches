@@ -23,7 +23,7 @@ private val applyMember = Fingerprint(
 @Suppress("unused")
 val profileBadgePatch = bytecodePatch(
     name = "Profile badge",
-    description = "Preview a Pro, Patron, or custom badge on your own profile on this device.",
+    description = "Choose a badge for your profile. Only visible on this device.",
     default = false,
 ) {
     compatibleWith(

@@ -127,7 +127,7 @@ private object ArtworkResource
 @Suppress("unused")
 val customArtworkPatch = bytecodePatch(
     name = "Custom artwork",
-    description = "Choose local posters and backdrops from TMDB or an image URL, independently of your Letterboxd subscription.",
+    description = "Choose posters, backdrops, and title logos from TMDB or image URLs.",
     default = true,
 ) {
     compatibleWith(

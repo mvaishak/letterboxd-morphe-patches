@@ -4,6 +4,13 @@ final class FeatureGuide {
     private FeatureGuide() {}
 
     static void populate(ModSettingsView view) {
+        view.header("Getting started");
+        view.guideEntry("Open Letterboxd Mods",
+                "Open your Profile tab, then press and hold the settings gear at the top. "
+                + "You can also press and hold the app icon and choose Letterboxd Mods.");
+        view.guideEntry("Included with Letterboxd Mods",
+                "Copy lists from More → Clone, choose an App icon in Letterboxd settings, and switch between credits without reloading. "
+                + "Brighter Watched-by stars is under Appearance; Rating slider haptics is under Ratings & Spoilers.");
         view.header("Appearance");
         view.guideEntry("Custom artwork",
                 "With Custom artwork installed, open a film’s More menu and tap Change poster and backdrop. "
@@ -33,7 +40,7 @@ final class FeatureGuide {
 
         view.header("Film Pages");
         view.guideEntry("IMDb film details",
-                "With IMDb trivia (personal) installed, swipe the film tabs past Releases. "
+                "With IMDb film details installed, swipe the film tabs past Releases. "
                 + "Open Trivia for film facts, Parents Guide for scene warnings, Technical Specs for format details, or Soundtrack for song credits and music searches. "
                 + "Filter by category in Trivia or Parents Guide. In Parents Guide, tap Show more scenes under a category to expand it. Tap a covered spoiler to reveal it. "
                 + "The film needs an IMDb link and a connection. The first entries can load while you browse the film page.");
@@ -46,14 +53,14 @@ final class FeatureGuide {
         view.guideEntry("Open in player",
                 "Enable Open in player and choose Stremio or Nuvio. Install that player, then tap the icon next to Trailer on a film page.");
         view.guideEntry("Smoother credits",
-                "Apply Smooth film credits tabs in Morphe. Cast and Crew show immediately once Letterboxd has loaded the credits.");
+                "Included with Letterboxd Mods. Cast and Crew show immediately once Letterboxd has loaded the credits.");
 
         view.header("Ratings & Spoilers");
         view.guideEntry("Hide ratings until watched",
                 "Cover the community rating on unwatched film pages. Tap the cover to reveal it for that visit. "
                 + "Choose the cover, animation, confetti colour, and vibration in Ratings & Spoilers.");
         view.guideEntry("Brighter Watched-by stars",
-                "Apply Brighter Watched-by stars in Morphe to make ratings in the film page’s Watched by row easier to read.");
+                "Use Brighter Watched-by stars under Appearance to make ratings in the film page’s Watched by row easier to read.");
 
         view.header("Backup & Reset");
         view.guideEntry("Export and import",

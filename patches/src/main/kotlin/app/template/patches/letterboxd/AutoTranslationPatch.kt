@@ -33,7 +33,7 @@ private fun MutableMethod.replaceText(after: String, hook: String) {
 @Suppress("unused")
 val autoTranslationPatch = bytecodePatch(
     name = "Automatic translation",
-    description = "Translate all comments or reviews on supported lists, with optional automatic translation as you scroll.",
+    description = "Translate reviews and comments into your language, manually or as you scroll.",
     default = false,
 ) {
     compatibleWith(Compatibility(

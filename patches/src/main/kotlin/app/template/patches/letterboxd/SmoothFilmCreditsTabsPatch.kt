@@ -70,11 +70,7 @@ private fun MutableMethod.creditsInstruction(target: String, opcode: Opcode): In
     }.index
 
 @Suppress("unused")
-val smoothFilmCreditsTabsPatch = bytecodePatch(
-    name = "Smooth film credits tabs",
-    description = "Shows already-loaded cast and crew credits immediately when switching film detail tabs.",
-    default = true,
-) {
+internal val smoothFilmCreditsTabsPatch = bytecodePatch {
     compatibleWith(
         Compatibility(
             name = "Letterboxd",

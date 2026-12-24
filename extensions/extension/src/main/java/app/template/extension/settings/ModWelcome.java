@@ -27,7 +27,7 @@ public final class ModWelcome {
     private ModWelcome() {}
 
     /** Bump every time {@link #BODY} changes so returning users see it once more. */
-    private static final int BUILD = 22;
+    private static final int BUILD = 23;
     private static final String KEY = "welcome_build";
 
     private static final String TITLE = "What's new";
@@ -39,25 +39,25 @@ public final class ModWelcome {
     private static final String BODY =
             "## Letterboxd Mods update\n"
             + "\n"
-            + "Letterboxd compatibility\n"
-            + "•  All patches support Letterboxd 3.6.14 and 3.6.15 without forcing compatibility. To copy a list and open your copy, choose Clone from the list’s More menu and save.\n"
+            + "Patches and compatibility\n"
+            + "•  Letterboxd Mods now includes list copying, app icons, smoother credits, brighter stars, and optional rating slider haptics. Added support for Letterboxd 3.6.14 and 3.6.15. Fixed opening saved copies after cloning lists.\n"
             + "\n"
             + "Film page editor\n"
-            + "•  Open Mods → Film Pages → Film page sections to preview your layout on The Matrix, show or hide sections and tabs, and reorder them with the arrows. Where to Watch and External ratings have separate controls. Done saves your choices; Discard closes the preview.\n"
+            + "•  Preview, show, hide, and reorder sections and detail tabs. Control Where to Watch and External ratings separately.\n"
             + "\n"
             + "IMDb film details\n"
-            + "•  Enable IMDb trivia (personal) in Morphe, then swipe past Releases for Trivia, Parents Guide, Technical Specs, and Soundtrack. Filter trivia by category, reveal Parents Guide spoilers individually, and browse film format details. Trivia, Parents Guide, and Technical Specs preload while you browse. In Soundtrack, choose YouTube, YouTube Music, Spotify, or Apple Music under Search on, then tap a song.\n"
+            + "•  Renamed the IMDb patch to IMDb film details. Added Parents Guide with spoiler controls, Technical Specs, and Soundtrack. Search songs through YouTube, YouTube Music, Spotify, or Apple Music.\n"
             + "\n"
             + "Automatic translation\n"
-            + "•  Enable Automatic translation on Letterboxd 3.6.14 or 3.6.15 for Translate all on supported review and comment lists. Under Mods → Translation, choose a language and enable automatic translation as you scroll for reviews, comments, or both.\n"
+            + "•  Translate supported review and comment lists together, or automatically as you scroll. Choose your language under Mods → Translation.\n"
             + "\n"
-            + "TMDB title logos\n"
-            + "•  Under Mods → Artwork & appearance → Title logo language, follow the app language, use the original film language, or choose a language. In Get artworks → Logos, filter, preview, and save a logo. More options → Clear custom logo restores the default.\n"
+            + "Title logos\n"
+            + "•  Choose a preferred language for TMDB logos. Filter, preview, save, or clear a custom logo for each film.\n"
             + "\n"
-            + "Navigation and settings\n"
-            + "•  Release alerts and Feature Guide return to Mods with the arrow or Back gesture. Back dismisses reset confirmations. Mods explains disabled settings, and Help & About → What's new reopens these notes.\n"
+            + "Settings\n"
+            + "•  Shortened Morphe patch descriptions. Added switches for brighter stars and rating slider haptics. Improved Back navigation and explanations for disabled settings. Reopen these notes from Help & About → What's new.\n"
             + "\n"
-            + "To open Letterboxd Mods, long-press the settings gear on your profile, or long-press the app icon and select Letterboxd Mods.";
+            + "To open Letterboxd Mods, open your Profile tab, then press and hold the settings gear at the top. You can also press and hold the app icon and select Letterboxd Mods.";
 
     /** Permanent closer — every release. New-to-this-version users still need this. */
     private static final String FOOTER =

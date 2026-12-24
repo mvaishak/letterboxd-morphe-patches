@@ -74,11 +74,7 @@ private fun MutableMethod.referenceIndex(opcode: Opcode, reference: String): Int
 }
 
 @Suppress("unused")
-val copyListsPatch = bytecodePatch(
-    name = "Copy lists",
-    description = "Use Clone in a list's More menu to save an independent copy with the films in order.",
-    default = true,
-) {
+internal val copyListsPatch = bytecodePatch {
     compatibleWith(customizationCompatibility)
 
     execute {
@@ -146,11 +142,7 @@ val copyListsPatch = bytecodePatch(
 }
 
 @Suppress("unused")
-val changeAppIconPatch = bytecodePatch(
-    name = "Change app icon",
-    description = "Choose a built-in Letterboxd launcher icon from the App icon settings.",
-    default = true,
-) {
+internal val changeAppIconPatch = bytecodePatch {
     compatibleWith(customizationCompatibility)
 
     execute {
