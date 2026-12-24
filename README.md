@@ -222,15 +222,15 @@ install the new patched build over your current one.
 ## Patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v3.2.0-dev.4](https://github.com/mvaishak/letterboxd-morphe-patches/releases/tag/v3.2.0-dev.4)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;18 patches total
+> **[v3.2.0-dev.5](https://github.com/mvaishak/letterboxd-morphe-patches/releases/tag/v3.2.0-dev.5)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;18 patches total
 <details open>
 <summary>Letterboxd&nbsp;&nbsp;•&nbsp;&nbsp;18 patches</summary>
 <br>
 
 **Supported versions:**
 
-| 3.6.7 | 3.6.9 | 3.6.14 |
-| :---: | :---: | :---: |
+| 3.6.7 | 3.6.9 | 3.6.14 | 3.6.15 |
+| :---: | :---: | :---: | :---: |
 
 | Patch | Description | Options |
 |----------|----------------|-----------|

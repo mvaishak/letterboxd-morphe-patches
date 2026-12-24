@@ -1,3 +1,28 @@
+## [3.2.0-dev.5](https://github.com/mvaishak/letterboxd-morphe-patches/compare/v3.2.0-dev.4...v3.2.0-dev.5)
+
+Letterboxd compatibility
+•  All patches support Letterboxd 3.6.14 and 3.6.15 without forcing compatibility. To copy a list and open your copy, choose Clone from the list’s More menu and save.
+
+Film page editor
+•  Open Mods → Film Pages → Film page sections to preview your layout on The Matrix, show or hide sections and tabs, and reorder them with the arrows. Where to Watch and External ratings have separate controls. Done saves your choices; Discard closes the preview.
+
+IMDb film details
+•  Enable IMDb trivia (personal) in Morphe, then swipe past Releases for Trivia, Parents Guide, Technical Specs, and Soundtrack. Filter trivia by category, reveal Parents Guide spoilers individually, and browse film format details. Trivia, Parents Guide, and Technical Specs preload while you browse. In Soundtrack, choose YouTube, YouTube Music, Spotify, or Apple Music under Search on, then tap a song.
+
+Automatic translation
+•  Enable Automatic translation on Letterboxd 3.6.14 or 3.6.15 for Translate all on supported review and comment lists. Under Mods → Translation, choose a language and enable automatic translation as you scroll for reviews, comments, or both.
+
+TMDB title logos
+•  Under Mods → Artwork & appearance → Title logo language, follow the app language, use the original film language, or choose a language. In Get artworks → Logos, filter, preview, and save a logo. More options → Clear custom logo restores the default.
+
+Navigation and settings
+•  Release alerts and Feature Guide return to Mods with the arrow or Back gesture. Back dismisses reset confirmations. Mods explains disabled settings, and Help & About → What's new reopens these notes.
+
+To open Letterboxd Mods, long-press the settings gear on your profile, or long-press the app icon and select Letterboxd Mods.
+
+**View all releases (Stable & Dev):**
+https://github.com/mvaishak/letterboxd-morphe-patches/releases
+
 ## [3.2.0-dev.4](https://github.com/mvaishak/letterboxd-morphe-patches/compare/v3.2.0-dev.3...v3.2.0-dev.4)
 
 ### Film page ordering

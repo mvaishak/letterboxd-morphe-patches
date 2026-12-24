@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "3.2.0-dev.4",
+  "version": "3.2.0-dev.5",
   "patches": [
     {
       "name": "Adult posters",
@@ -34,6 +34,13 @@
             },
             {
               "version": "3.6.14",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "3.6.15",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -91,6 +98,13 @@
           "targets": [
             {
               "version": "3.6.14",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "3.6.15",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -161,6 +175,13 @@
               "isExperimental": false,
               "minSdk": null,
               "description": null
+            },
+            {
+              "version": "3.6.15",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
             }
           ]
         }
@@ -197,6 +218,13 @@
             },
             {
               "version": "3.6.14",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "3.6.15",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -254,6 +282,13 @@
             },
             {
               "version": "3.6.14",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "3.6.15",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -338,6 +373,13 @@
             },
             {
               "version": "3.6.14",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "3.6.15",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -434,6 +476,13 @@
             },
             {
               "version": "3.6.14",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "3.6.15",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -549,6 +598,13 @@
               "isExperimental": false,
               "minSdk": null,
               "description": null
+            },
+            {
+              "version": "3.6.15",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
             }
           ]
         }
@@ -587,6 +643,13 @@
             },
             {
               "version": "3.6.14",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "3.6.15",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -645,6 +708,13 @@
               "isExperimental": false,
               "minSdk": null,
               "description": null
+            },
+            {
+              "version": "3.6.15",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
             }
           ]
         }
@@ -685,6 +755,13 @@
             },
             {
               "version": "3.6.14",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "3.6.15",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
