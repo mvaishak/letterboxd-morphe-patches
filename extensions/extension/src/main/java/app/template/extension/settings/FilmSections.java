@@ -31,9 +31,6 @@ public final class FilmSections {
     };
     public static final String[] TAB_KEYS = {"cast", "crew", "details", "genre", "releases", "trivia", "parents guide", "technical specs", "soundtrack"};
     public static final String[] TAB_LABELS = {"Cast", "Crew", "Details", "Genre", "Releases", "Trivia", "Parents Guide", "Technical Specs", "Soundtrack"};
-    private static final FilmLayoutCache SECTIONS = new FilmLayoutCache(SECTION_KEYS, EXTERNAL_RATINGS, "wheretowatch");
-    private static final FilmLayoutCache TABS = new FilmLayoutCache(TAB_KEYS, null, null);
-    private static final java.util.Map<android.content.res.Resources, java.util.Map<String, Integer>> IDS = new java.util.WeakHashMap<>();
     private static final int WATCH_TAG = 0x4d465701;
     private static final int TABS_TAG = 0x4d465702;
     private static final int ORIGINAL_VISIBILITY_TAG = 0x4d465703;
@@ -50,8 +47,11 @@ public final class FilmSections {
     }
 
     private static Set<String> hidden(String key) {
-        return (Prefs.KEY_FILM_HIDDEN_TABS.equals(key) ? TABS : SECTIONS)
-                .hidden(Prefs.getString(key, "-"));
+        String csv = Prefs.getString(key, "-");
+        if ("-".equals(csv)) return Collections.emptySet();
+        Set<String> result = new HashSet<>();
+        for (String item : csv.split(",")) result.add(item);
+        return result;
     }
 
     public static boolean sectionShown(String key) {
@@ -67,11 +67,26 @@ public final class FilmSections {
     }
 
     static List<String> sectionOrder() {
-        return new ArrayList<>(SECTIONS.order(Prefs.getString(Prefs.KEY_FILM_SECTION_ORDER, "")));
+        String saved = Prefs.getString(Prefs.KEY_FILM_SECTION_ORDER, "");
+        List<String> sections = order(saved, SECTION_KEYS);
+        // Older orders had a single slot for both sections.
+        if (!Arrays.asList(saved.split(",")).contains(EXTERNAL_RATINGS)) {
+            sections.remove(EXTERNAL_RATINGS);
+            sections.add(sections.indexOf("wheretowatch") + 1, EXTERNAL_RATINGS);
+        }
+        return sections;
     }
 
     static List<String> tabOrder() {
-        return new ArrayList<>(TABS.order(Prefs.getString(Prefs.KEY_FILM_TAB_ORDER, "")));
+        return order(Prefs.getString(Prefs.KEY_FILM_TAB_ORDER, ""), TAB_KEYS);
+    }
+
+    private static List<String> order(String saved, String[] keys) {
+        List<String> defaults = Arrays.asList(keys);
+        Set<String> result = new LinkedHashSet<>(Arrays.asList(saved.split(",")));
+        result.retainAll(defaults);
+        result.addAll(defaults);
+        return new ArrayList<>(result);
     }
 
     public static void save(Set<String> hiddenSections, Set<String> hiddenTabs,
@@ -106,24 +121,12 @@ public final class FilmSections {
         }
         if (editing) FilmSectionsEditor.applyPage(root);
         else if (!Prefs.getString(Prefs.KEY_FILM_SECTION_ORDER, "").isEmpty())
-            reorderPage(page, SECTIONS.order(Prefs.getString(Prefs.KEY_FILM_SECTION_ORDER, "")), false);
+            reorderPage(page, sectionOrder(), false);
     }
 
     static View find(View root, String name) {
-        int id = resourceId(root, name);
+        int id = root.getResources().getIdentifier(name, "id", root.getContext().getPackageName());
         return id == 0 ? null : root.findViewById(id);
-    }
-
-    private static synchronized int resourceId(View root, String name) {
-        android.content.res.Resources resources = root.getResources();
-        String key = root.getContext().getPackageName() + ":" + name;
-        java.util.Map<String, Integer> ids = IDS.get(resources);
-        if (ids == null) { ids = new java.util.HashMap<>(); IDS.put(resources, ids); }
-        Integer cached = ids.get(key);
-        if (cached != null) return cached;
-        int id = resources.getIdentifier(name, "id", root.getContext().getPackageName());
-        if (id != 0) ids.put(key, id); // Missing dynamically added IDs must be retried.
-        return id;
     }
 
     static View sectionView(LinearLayout page, String key) {
@@ -258,19 +261,20 @@ public final class FilmSections {
     }
 
     private static void reorderTabs(TabLayout tabs, List<String> order) {
+        List<TabContent> content = new ArrayList<>();
         boolean sorted = true;
         int previousRank = -1;
         for (int i = 0; i < tabs.getTabCount(); i++) {
             TabLayout.Tab tab = tabs.getTabAt(i);
+            // The supported film tabs are native text tabs. Leave a custom view attached if added.
             if (tab == null || tab.getCustomView() != null) return;
-            int index = order.indexOf(tabKey(tab));
-            int rank = index < 0 ? order.size() : index;
-            sorted &= previousRank <= rank;
-            previousRank = rank;
+            TabContent item = new TabContent(tab, order);
+            content.add(item);
+            sorted &= previousRank <= item.rank;
+            previousRank = item.rank;
         }
-        if (sorted) return; // Common layout pass: no TabContent/list allocations or tab recreation.
-        List<TabContent> content = new ArrayList<>(tabs.getTabCount());
-        for (int i = 0; i < tabs.getTabCount(); i++) content.add(new TabContent(tabs.getTabAt(i), order));
+        if (sorted) return;
+
         content.sort(java.util.Comparator.comparingInt(item -> item.rank));
         tabs.removeAllTabs();
         TabLayout.Tab selected = null;
@@ -286,7 +290,7 @@ public final class FilmSections {
     private static void applyTabs(TabLayout tabs) {
         List<String> order = FilmSectionsEditor.draftTabOrder();
         if (order != null) reorderTabs(tabs, order);
-        else if (!Prefs.getString(Prefs.KEY_FILM_TAB_ORDER, "").isEmpty()) reorderTabs(tabs, TABS.order(Prefs.getString(Prefs.KEY_FILM_TAB_ORDER, "")));
+        else if (!Prefs.getString(Prefs.KEY_FILM_TAB_ORDER, "").isEmpty()) reorderTabs(tabs, tabOrder());
         if (FilmSectionsEditor.active()) {
             if (tabs.getChildAt(0) instanceof ViewGroup) {
                 ViewGroup strip = (ViewGroup) tabs.getChildAt(0);

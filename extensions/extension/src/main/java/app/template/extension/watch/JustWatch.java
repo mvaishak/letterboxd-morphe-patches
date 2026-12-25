@@ -50,8 +50,6 @@ final class JustWatch implements WatchServicePicker.Catalog {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final LruCache<String, Cached<Result>> OFFERS = new LruCache<>(48);
     private static final LruCache<String, Cached<List<Service>>> CATALOG = new LruCache<>(12);
-    private static final app.template.extension.util.InFlight<String, Result> OFFER_REQUESTS = new app.template.extension.util.InFlight<>();
-    private static final app.template.extension.util.InFlight<String, List<Service>> CATALOG_REQUESTS = new app.template.extension.util.InFlight<>();
     private static final LruCache<String, Bitmap> ICONS = new LruCache<>(100);
     private static Bitmap iconMask;
 
@@ -66,33 +64,30 @@ final class JustWatch implements WatchServicePicker.Catalog {
 
     @Override
     public void load(String region, Consumer<List<Service>> success, Runnable failure) {
-        loadCached(CATALOG, CATALOG_REQUESTS, region, CATALOG_TTL, () -> catalog(region), success, failure);
+        loadCached(CATALOG, region, CATALOG_TTL, () -> catalog(region), success, failure);
     }
 
     void load(Film film, String region, Consumer<Result> success, Runnable failure) {
-        loadCached(OFFERS, OFFER_REQUESTS, region + ":" + film.id(), OFFER_TTL, () -> availability(film, region, null), success, failure);
+        loadCached(OFFERS, region + ":" + film.id(), OFFER_TTL, () -> availability(film, region, null), success, failure);
     }
 
     private interface Fetch<T> { T get() throws IOException, JSONException; }
 
-    private static <T> void loadCached(LruCache<String, Cached<T>> cache,
-                                       app.template.extension.util.InFlight<String, T> pending,
-                                       String key, long ttl, Fetch<T> fetch,
-                                       Consumer<T> success, Runnable failure) {
+    private static <T> void loadCached(LruCache<String, Cached<T>> cache, String key, long ttl,
+                                       Fetch<T> fetch, Consumer<T> success, Runnable failure) {
         Cached<T> cached = cache.get(key);
         if (cached != null && cached.fresh(ttl)) {
             success.accept(cached.value);
             return;
         }
-        pending.submit(key, NETWORK, task -> MAIN.post(task), () -> {
-            // Another request may have filled the cache between the first read and registration.
-            Cached<T> ready = cache.get(key);
-            if (ready != null && ready.fresh(ttl)) return ready.value;
-            T value = fetch.get();
-            cache.put(key, new Cached<>(value));
-            return value;
-        }, (value, error) -> {
-            if (error == null) success.accept(value); else failure.run();
+        NETWORK.execute(() -> {
+            try {
+                T value = fetch.get();
+                cache.put(key, new Cached<>(value));
+                MAIN.post(() -> success.accept(value));
+            } catch (IOException | JSONException error) {
+                MAIN.post(failure);
+            }
         });
     }
 

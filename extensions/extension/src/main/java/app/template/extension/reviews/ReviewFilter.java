@@ -49,55 +49,47 @@ public final class ReviewFilter {
     public static void event(Fragment fragment, Object event) {
         Session state = session(fragment);
         state.event = event;
-        state.snapshot = null;
         state.error = event != null && event.getClass().getSimpleName().equals("ListLoaderError");
     }
 
-    /** Called for each event snapshot, including the host empty-state check. */
+    /** Called for each event's getItems result, including the host's empty-state check. */
     public static List<?> filter(Fragment fragment, List<?> source) {
         if (source == null) return null;
         Session state = session(fragment);
-        if (!enabled()) {
-            state.snapshot = null;
-            state.hidden = state.visible = 0;
-            state.budget.reset();
-            queueUpdate(state);
-            return source; // No reflection, HTML conversion, counting, or result allocation when Off.
-        }
-        String mode = Prefs.getString(MODE, "words");
-        int words = minWords(), sentences = minSentences();
-        if (state.snapshot != null && state.snapshot.matches(source, mode, words, sentences))
-            return state.snapshot.filtered;
         List<Object> result = new ArrayList<>(source.size());
-        int reviews = 0, hidden = 0;
+        int reviews = 0;
+        int hidden = 0;
         for (Object row : source) {
             boolean keep = true;
             try {
                 if (row != null && row.getClass().getSimpleName().equals("ModelItemValue")) {
-                    Object review = call(call(row, "getValue"), "getReview");
+                    Object entry = call(row, "getValue");
+                    Object review = call(entry, "getReview");
                     if (review != null) {
                         reviews++;
                         Object text = call(review, "getText");
-                        keep = state.metrics.keep(review, text instanceof String ? (String) text : null,
-                                Boolean.TRUE.equals(call(review, "getTruncated")), mode, words, sentences,
-                                raw -> Html.fromHtml(raw, Html.FROM_HTML_MODE_LEGACY).toString());
+                        boolean truncated = Boolean.TRUE.equals(call(review, "getTruncated"));
+                        // Text is the source review, before translation, rendering, or spoilers.
+                        String plain = text instanceof String
+                                ? Html.fromHtml((String) text, Html.FROM_HTML_MODE_LEGACY).toString() : null;
+                        keep = !enabled() || ReviewFilterRules.keep(plain, truncated,
+                                Prefs.getString(MODE, "words"), minWords(), minSentences());
                     }
                 }
             } catch (Exception ignored) { /* Unknown row/model shapes remain visible. */ }
             if (keep) result.add(row); else hidden++;
         }
-        state.budget.observe(reviews, reviews - hidden);
+        state.budget.observe(reviews, reviews - hidden); // Loading/ad/error rows cannot reset the page budget.
         state.hidden = hidden;
         state.visible = reviews - hidden;
-        state.snapshot = new ReviewSnapshot(source, result, mode, words, sentences);
-        queueUpdate(state);
-        return result;
-    }
-
-    private static void queueUpdate(Session state) {
-        if (state.queued) return;
-        state.queued = true;
-        main.post(() -> { state.queued = false; state.update(); });
+        if (!state.queued) {
+            state.queued = true;
+            main.post(() -> {
+                state.queued = false;
+                state.update();
+            });
+        }
+        return enabled() ? result : source;
     }
 
     public static void screen(Fragment fragment, View root) {
@@ -231,7 +223,15 @@ public final class ReviewFilter {
     }
 
     private static Object call(Object object, String name) throws Exception {
-        return ReviewMethods.call(object, name);
+        if (object == null) return null;
+        for (Class<?> type = object.getClass(); type != null; type = type.getSuperclass()) {
+            try {
+                Method method = type.getDeclaredMethod(name);
+                method.setAccessible(true);
+                return method.invoke(object);
+            } catch (NoSuchMethodException ignored) { }
+        }
+        throw new NoSuchMethodException(name);
     }
 
     private static final class Session {
@@ -241,8 +241,6 @@ public final class ReviewFilter {
         Object event;
         boolean error, queued;
         final ReviewPageBudget budget = new ReviewPageBudget();
-        final ReviewMetrics metrics = new ReviewMetrics();
-        ReviewSnapshot snapshot;
         int visible, hidden;
 
         Session(Fragment fragment) { this.fragment = new WeakReference<>(fragment); }
@@ -256,11 +254,6 @@ public final class ReviewFilter {
             View view = root.get();
             Fragment owner = fragment.get();
             if (view == null || owner == null || !owner.isAdded()) return;
-            if (!enabled()) {
-                Button next = more.get();
-                if (next != null) next.setVisibility(View.GONE);
-                return;
-            }
             try {
                 Object loader = loader();
                 boolean end = Boolean.TRUE.equals(call(loader, "isAtEnd"));
