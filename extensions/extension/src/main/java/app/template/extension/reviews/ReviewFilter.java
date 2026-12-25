@@ -102,7 +102,6 @@ public final class ReviewFilter {
                 if (event == Lifecycle.Event.ON_RESUME) main.post(state::update);
                 if (event == Lifecycle.Event.ON_DESTROY) {
                     state.root.clear();
-                    state.settings.clear();
                     state.more.clear();
                 }
             });
@@ -110,13 +109,10 @@ public final class ReviewFilter {
             LinearLayout controls = new LinearLayout(context);
             controls.setOrientation(LinearLayout.VERTICAL);
             controls.setId(View.generateViewId());
-            Button settings = button(context);
             Button more = button(context);
-            controls.addView(settings, new LinearLayout.LayoutParams(-1, -2));
             controls.addView(more, new LinearLayout.LayoutParams(-1, -2));
             more.setText("Load more reviews");
             more.setVisibility(View.GONE);
-            settings.setOnClickListener(v -> ReviewFilterDialog.show(context));
             more.setOnClickListener(v -> {
                 state.budget.reset();
                 state.error = false;
@@ -143,10 +139,55 @@ public final class ReviewFilter {
                 type.getField("topToBottom").setInt(listParams, controls.getId());
                 list.setLayoutParams(listParams);
             }
-            state.settings = new WeakReference<>(settings);
             state.more = new WeakReference<>(more);
             state.update();
         } catch (Exception ignored) { /* Settings entry remains available on unsupported layouts. */ }
+    }
+
+/** Add a stock text/chevron row only to the native filters for review requests. */
+    public static void filters(Fragment fragment, View root) {
+        root.post(() -> {
+            if (fragment.isAdded() && fragment.getView() == root) attachFilters(fragment, root);
+        });
+    }
+
+    private static void attachFilters(Fragment fragment, View root) {
+        try {
+            Object request = call(call(fragment, "getViewModel"), "getRequest");
+            if (request == null || !request.getClass().getSimpleName().equals("LogEntriesRequestBuilder")
+                    || !"Yes".equals(String.valueOf(call(request, "getHasReview")))) return;
+            Context context = root.getContext();
+            int listId = context.getResources().getIdentifier("listView", "id", context.getPackageName());
+            View list = root.findViewById(listId);
+            if (list == null || !(list.getParent() instanceof ViewGroup)) return;
+            ViewGroup parent = (ViewGroup) list.getParent();
+            int layout = context.getResources().getIdentifier("item_text_row", "layout", context.getPackageName());
+            if (layout == 0) return;
+            View row = android.view.LayoutInflater.from(context).inflate(layout, parent, false);
+            row.setId(View.generateViewId());
+            android.widget.TextView label = row.findViewById(context.getResources().getIdentifier("leftLabel", "id", context.getPackageName()));
+            android.widget.TextView value = row.findViewById(context.getResources().getIdentifier("rightLabel", "id", context.getPackageName()));
+            if (label == null || value == null) return;
+            label.setText("Detailed reviews only");
+            value.setText(enabled() ? "On" : "Off");
+            row.setFocusable(true);
+            row.setOnClickListener(v -> ReviewFilterDialog.show(context,
+                    () -> value.setText(enabled() ? "On" : "Off")));
+            Class<?> type = Class.forName("androidx.constraintlayout.widget.ConstraintLayout$LayoutParams");
+            ViewGroup.LayoutParams listParams = list.getLayoutParams();
+            if (!type.isInstance(listParams)) return;
+            int height = row.getLayoutParams().height;
+            if (height <= 0) height = Math.round(48 * context.getResources().getDisplayMetrics().density);
+            ViewGroup.LayoutParams params = (ViewGroup.LayoutParams) type.getConstructor(int.class, int.class).newInstance(0, height);
+            type.getField("topToTop").setInt(params, type.getField("topToTop").getInt(listParams));
+            type.getField("topToBottom").setInt(params, type.getField("topToBottom").getInt(listParams));
+            type.getField("startToStart").setInt(params, 0);
+            type.getField("endToEnd").setInt(params, 0);
+            parent.addView(row, params);
+            type.getField("topToTop").setInt(listParams, -1);
+            type.getField("topToBottom").setInt(listParams, row.getId());
+            list.setLayoutParams(listParams);
+        } catch (Exception ignored) { /* Unsupported request/layout: leave the native filters intact. */ }
     }
 
     private static Button button(Context context) {
@@ -197,7 +238,6 @@ public final class ReviewFilter {
     private static final class Session {
         final WeakReference<Fragment> fragment;
         WeakReference<View> root = new WeakReference<>(null);
-        WeakReference<Button> settings = new WeakReference<>(null);
         WeakReference<Button> more = new WeakReference<>(null);
         Object event;
         boolean error, queued;
@@ -212,9 +252,6 @@ public final class ReviewFilter {
         }
 
         void update() {
-            Button button = settings.get();
-            if (button != null) button.setText(!enabled() ? "Detailed reviews only: Off"
-                    : "Detailed reviews only: On · " + hidden + " hidden");
             View view = root.get();
             Fragment owner = fragment.get();
             if (view == null || owner == null || !owner.isAdded()) return;
@@ -226,9 +263,11 @@ public final class ReviewFilter {
                 Button next = more.get();
                 if (next != null) next.setVisibility(needsMore && (!budget.canRequest() || error) ? View.VISIBLE : View.GONE);
                 if (needsMore && !error && budget.canRequest() && owner.isResumed() && event != null) requestNext();
-                if (button != null && enabled() && visible == 0 && !loading) {
-                    button.setText(end ? "No matching reviews · Change filter"
-                            : "No matches yet · Change filter");
+                if (enabled() && visible == 0 && !loading) {
+                    int id = view.getResources().getIdentifier("empty_view", "id", view.getContext().getPackageName());
+                    View empty = view.findViewById(id);
+                    if (empty != null) empty.getClass().getMethod("setHeaderText", String.class)
+                            .invoke(empty, end ? "No matching reviews" : "No matches yet");
                 }
             } catch (Exception ignored) { /* Never take over native pagination if its shape changes. */ }
         }

@@ -14,11 +14,11 @@ import androidx.appcompat.app.AlertDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import app.template.extension.settings.Prefs;
 
-/** Shared by Mods and the full review list. Changes apply to loaded snapshots immediately. */
+/** Native review-filter modal. Changes apply to loaded snapshots immediately. */
 public final class ReviewFilterDialog {
     private ReviewFilterDialog() {}
 
-    public static void show(Context context) {
+    public static void show(Context context, Runnable changed) {
         Prefs.load(context);
         int overlay = context.getResources().getIdentifier("ThemeOverlay.Letterboxd.MaterialAlertDialog", "style", context.getPackageName());
         int hostTheme = context.getResources().getIdentifier("Theme.Letterboxd", "style", context.getPackageName());
@@ -30,8 +30,7 @@ public final class ReviewFilterDialog {
         form.setOrientation(LinearLayout.VERTICAL);
         form.setPadding(padding, 0, padding, padding / 2);
         TextView explanation = new TextView(themed);
-        explanation.setText("Hide reviews below your chosen length in full film and member review lists. "
-                + "Short reviews can still be insightful. Reviews with truncated or unavailable text stay visible.");
+        explanation.setText("Hide reviews below your chosen minimum. Reviews with shortened or unavailable text stay visible.");
         form.addView(explanation);
         CheckBox enabled = new CheckBox(themed);
         enabled.setText("Detailed reviews only");
@@ -79,6 +78,7 @@ public final class ReviewFilterDialog {
             Prefs.putBoolean(ReviewFilter.ENABLED, enabled.isChecked());
             dialog.dismiss();
             ReviewFilter.refresh();
+            changed.run();
         }));
         dialog.show();
     }

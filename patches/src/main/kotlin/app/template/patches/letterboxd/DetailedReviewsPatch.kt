@@ -62,6 +62,14 @@ val detailedReviewsPatch = bytecodePatch(
                 created.addInstruction(index, "invoke-static {p0, p1}, $REVIEW_HOOK->screen(${FRAGMENT}Landroid/view/View;)V")
             }
         }
+        val filters = Fingerprint(
+            definingClass = "Lcom/letterboxd/letterboxd/ui/fragments/filters/FilterFragment;",
+            name = "onViewCreated", returnType = "V",
+            parameters = listOf("Landroid/view/View;", "Landroid/os/Bundle;"),
+        ).method
+        // Preserve the original View parameter before stock code reuses p1 for its binding.
+        // The extension defers attachment until the host has finished configuring its views.
+        filters.addInstruction(0, "invoke-static {p0, p1}, $REVIEW_HOOK->filters(${FRAGMENT}Landroid/view/View;)V")
         LetterboxdApplicationOnCreateFingerprint.method.addInstruction(0, "invoke-static {}, $REVIEW_HOOK->enable()V")
     }
 }
