@@ -31,6 +31,7 @@ public final class ExternalRatings {
     private static final String ALIAS = "morphe_external_ratings_mdblist_v1";
     private static final int IV_BYTES = 12;
     private static final ExecutorService IO = Executors.newSingleThreadExecutor();
+    private static final app.template.extension.util.InFlight<String, List<Rating>> PENDING = new app.template.extension.util.InFlight<>();
     public static final String DEFAULT_SOURCES = "imdb,tomatoes,popcorn,metacritic,tmdb,trakt,mal";
     private static final String[][] SOURCES = {
             {"imdb", "IMDb"}, {"tomatoes", "RT Tomatometer (critics)"}, {"popcorn", "RT Popcornmeter (audience)"},
@@ -107,25 +108,42 @@ public final class ExternalRatings {
 
     public static void fetch(Context context, String tmdbId, Callback callback) {
         String apiKey = key(context);
-        if (apiKey == null || tmdbId == null || !tmdbId.matches("[0-9]{1,10}")) { callback.done(null, "Connect MDBList and reopen this film."); return; }
-        IO.execute(() -> {
-            try {
-                URL url = new URL("https://api.mdblist.com/tmdb/movie/" + tmdbId + "?apikey=" + apiKey);
-                HttpURLConnection c = (HttpURLConnection) url.openConnection(); c.setConnectTimeout(8000); c.setReadTimeout(10000);
-                int status = c.getResponseCode();
-                if (status != 200) throw new Exception(status == 401 || status == 403 ? "MDBList rejected this API key." : status == 429 ? "MDBList rate limit reached. Try again later." : "MDBList ratings are unavailable.");
-                byte[] bytes = c.getInputStream().readNBytes(512 * 1024); c.disconnect();
-                JSONArray ratings = new JSONObject(new String(bytes, StandardCharsets.UTF_8)).optJSONArray("ratings");
-                List<Rating> out = new ArrayList<>();
-                if (ratings != null) for (int i=0;i<ratings.length();i++) {
-                    JSONObject r=ratings.optJSONObject(i); if (r==null) continue;
-                    String id=r.optString("source", ""); if ("letterboxd".equals(id) || "letter".equals(id)) continue;
-                    String value=r.optString("value", "");
-                    if (!value.isEmpty() && !"null".equals(value)) out.add(new Rating(id, value, r.optString("votes", "")));
-                }
-                callback.done(out, null);
-            } catch (Exception e) { callback.done(null, e.getMessage() == null ? "Couldn't load external ratings." : e.getMessage()); }
-        });
+        if (apiKey == null || tmdbId == null || !tmdbId.matches("[0-9]{1,10}")) {
+            callback.done(null, "Connect MDBList and reopen this film."); return;
+        }
+        PENDING.submit(apiKey + "\n" + tmdbId, IO, Runnable::run,
+                () -> fetchRatings(apiKey, tmdbId), (ratings, error) -> {
+                    if (error != null) callback.done(null, error.getMessage() == null
+                            ? "Couldn't load external ratings." : error.getMessage());
+                    else callback.done(new ArrayList<>(ratings), null);
+                });
+    }
+
+    private static List<Rating> fetchRatings(String apiKey, String tmdbId) throws Exception {
+        URL url = new URL("https://api.mdblist.com/tmdb/movie/" + tmdbId + "?apikey=" + apiKey);
+        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+        connection.setConnectTimeout(8000);
+        connection.setReadTimeout(10000);
+        try {
+            int status = connection.getResponseCode();
+            if (status != 200) throw new Exception(status == 401 || status == 403
+                    ? "MDBList rejected this API key." : status == 429
+                    ? "MDBList rate limit reached. Try again later." : "MDBList ratings are unavailable.");
+            byte[] bytes;
+            try (java.io.InputStream input = connection.getInputStream()) { bytes = input.readNBytes(512 * 1024); }
+            JSONArray ratings = new JSONObject(new String(bytes, StandardCharsets.UTF_8)).optJSONArray("ratings");
+            List<Rating> out = new ArrayList<>();
+            if (ratings != null) for (int i = 0; i < ratings.length(); i++) {
+                JSONObject rating = ratings.optJSONObject(i);
+                if (rating == null) continue;
+                String id = rating.optString("source", "");
+                if ("letterboxd".equals(id) || "letter".equals(id)) continue;
+                String value = rating.optString("value", "");
+                if (!value.isEmpty() && !"null".equals(value))
+                    out.add(new Rating(id, value, rating.optString("votes", "")));
+            }
+            return out;
+        } finally { connection.disconnect(); }
     }
 
     public static final class Rating {

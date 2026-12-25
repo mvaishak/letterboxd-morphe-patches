@@ -6,6 +6,16 @@ android {
     namespace = "app.template.extension"
 }
 
+// The Java extension uses the host APK's Kotlin runtime through compileOnly AndroidX.
+// Keep Kotlin available to compilation, but do not merge a second stdlib into the extension DEX.
+configurations.configureEach {
+    if (name.endsWith("RuntimeClasspath")) {
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib")
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib-jdk7")
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib-jdk8")
+    }
+}
+
 dependencies {
     // Present in the Letterboxd APK at runtime; not bundled.
     compileOnly("androidx.fragment:fragment:1.8.5")
