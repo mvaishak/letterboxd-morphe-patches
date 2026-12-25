@@ -9,6 +9,7 @@ import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 
 private const val REVIEW_HOOK = "Lapp/template/extension/reviews/ReviewFilter;"
@@ -62,6 +63,19 @@ val detailedReviewsPatch = bytecodePatch(
                 created.addInstruction(index, "invoke-static {p0, p1}, $REVIEW_HOOK->screen(${FRAGMENT}Landroid/view/View;)V")
             }
         }
+        val host = Fingerprint(
+            definingClass = "Lcom/letterboxd/letterboxd/ui/fragments/navigation/FilterNavHostFragment;",
+            name = "onCreate", returnType = "V", parameters = listOf("Landroid/os/Bundle;"),
+        ).method
+        val graphCalls = host.implementation!!.instructions.toList().withIndex().filter { (_, instruction) ->
+            (instruction as? ReferenceInstruction)?.reference?.toString() ==
+                "Landroidx/navigation/NavController;->setGraph(Landroidx/navigation/NavGraph;)V"
+        }
+        check(graphCalls.size == 1) { "Expected one native filter graph installation" }
+        val graphCall = graphCalls.single()
+        val registers = graphCall.value as FiveRegisterInstruction
+        host.addInstruction(graphCall.index,
+            "invoke-static {v${registers.registerC}, v${registers.registerD}}, Lapp/template/extension/reviews/ReviewFilterPage;->register(Landroidx/navigation/NavController;Landroidx/navigation/NavGraph;)V")
         val filters = Fingerprint(
             definingClass = "Lcom/letterboxd/letterboxd/ui/fragments/filters/FilterFragment;",
             name = "onViewCreated", returnType = "V",

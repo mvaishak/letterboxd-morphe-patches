@@ -14,6 +14,8 @@ dependencies {
     compileOnly("com.google.android.material:material:1.12.0")
     // For the Watchlist nav item — navigate the tabs controller like a real tab (WatchlistNav).
     compileOnly("androidx.navigation:navigation-runtime:2.8.5")
+    // The review filter is a destination in the native FilterActivity graph.
+    compileOnly("androidx.navigation:navigation-fragment:2.8.5")
     // For intercepting the back gesture on the Watchlist screen (WatchlistNav).
     compileOnly("androidx.activity:activity:1.9.3")
     // For hiding the Watchlist screen's toolbar back arrow (WatchlistNav).

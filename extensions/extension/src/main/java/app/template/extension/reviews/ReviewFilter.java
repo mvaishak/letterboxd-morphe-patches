@@ -171,8 +171,7 @@ public final class ReviewFilter {
             label.setText("Detailed reviews only");
             value.setText(enabled() ? "On" : "Off");
             row.setFocusable(true);
-            row.setOnClickListener(v -> ReviewFilterDialog.show(context,
-                    () -> value.setText(enabled() ? "On" : "Off")));
+            row.setOnClickListener(v -> ReviewFilterPage.open(fragment));
             Class<?> type = Class.forName("androidx.constraintlayout.widget.ConstraintLayout$LayoutParams");
             ViewGroup.LayoutParams listParams = list.getLayoutParams();
             if (!type.isInstance(listParams)) return;
