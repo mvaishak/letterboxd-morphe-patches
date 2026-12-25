@@ -1,0 +1,67 @@
+package app.template.patches.letterboxd
+
+import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.patch.ApkFileType
+import app.morphe.patcher.patch.AppTarget
+import app.morphe.patcher.patch.Compatibility
+import app.morphe.patcher.patch.bytecodePatch
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+
+private const val REVIEW_HOOK = "Lapp/template/extension/reviews/ReviewFilter;"
+private const val FRAGMENT = "Landroidx/fragment/app/Fragment;"
+private const val LIST = "Ljava/util/List;"
+private const val EVENT = "Lcom/letterboxd/letterboxd/ui/fragments/member/ListLoaderViewEvent;"
+
+@Suppress("unused")
+val detailedReviewsPatch = bytecodePatch(
+    name = "Detailed reviews only",
+    description = "Filter full film and member review lists by word count, sentence count, or both, with live controls and pagination.",
+    default = false,
+) {
+    compatibleWith(Compatibility(
+        name = "Letterboxd", packageName = "com.letterboxd.letterboxd", apkFileType = ApkFileType.APK,
+        targets = listOf(AppTarget(version = "3.6.14"), AppTarget(version = "3.6.15")),
+    ))
+    dependsOn(modSettingsPatch)
+    execute {
+        for ((screen, observer) in listOf(
+            "film/FilmReviewsFragment" to "onViewCreated\$lambda\$0",
+            "member/MemberReviewsFragment" to "onViewCreated\$lambda\$1",
+        )) {
+            val owner = "Lcom/letterboxd/letterboxd/ui/fragments/$screen;"
+            val callback = Fingerprint(definingClass = owner, name = observer,
+                parameters = listOf(owner, EVENT), returnType = "Lkotlin/Unit;").method
+            val instructions = callback.implementation!!.instructions.toList()
+            val reads = instructions.indices.filter { i ->
+                val ref = (instructions[i] as? ReferenceInstruction)?.reference?.toString()
+                ref?.startsWith("Lcom/letterboxd/letterboxd/ui/fragments/member/ListLoader") == true &&
+                    ref.endsWith("->getItems()$LIST")
+            }
+            val expectedReads = if (screen.startsWith("film/")) 4 else 6
+            check(reads.size == expectedReads) { "Expected $expectedReads review snapshot reads in $owner, found ${reads.size}" }
+            for (index in reads.asReversed()) {
+                check(instructions[index + 1].opcode == Opcode.MOVE_RESULT_OBJECT)
+                val register = (instructions[index + 1] as OneRegisterInstruction).registerA
+                // p0 remains the fragment until each branch has consumed its list snapshot.
+                callback.addInstructions(index + 2, """
+                    invoke-static {p0, v$register}, $REVIEW_HOOK->filter($FRAGMENT$LIST)$LIST
+                    move-result-object v$register
+                """.trimIndent())
+            }
+            callback.addInstruction(0, "invoke-static {p0, p1}, $REVIEW_HOOK->event(${FRAGMENT}Ljava/lang/Object;)V")
+            val created = Fingerprint(definingClass = owner, name = "onViewCreated", returnType = "V",
+                parameters = listOf("Landroid/view/View;", "Landroid/os/Bundle;")).method
+            val returns = created.implementation!!.instructions.toList().indices.filter {
+                created.implementation!!.instructions[it].opcode == Opcode.RETURN_VOID
+            }
+            for (index in returns.asReversed()) {
+                created.addInstruction(index, "invoke-static {p0, p1}, $REVIEW_HOOK->screen(${FRAGMENT}Landroid/view/View;)V")
+            }
+        }
+        LetterboxdApplicationOnCreateFingerprint.method.addInstruction(0, "invoke-static {}, $REVIEW_HOOK->enable()V")
+    }
+}

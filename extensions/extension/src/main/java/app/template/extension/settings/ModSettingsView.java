@@ -323,6 +323,12 @@ final class ModSettingsView extends ScrollView {
             }
         });
 
+        if (app.template.extension.reviews.ReviewFilter.available()) {
+            header("Reviews");
+            column.addView(actionRow("Review filter", "Detailed reviews by word count, sentence count, or both",
+                    () -> app.template.extension.reviews.ReviewFilterDialog.show(ctx)));
+        }
+
         if (app.template.extension.translation.AutoTranslation.available()) {
             header("Translation");
             column.addView(toggleRow("Automatically translate reviews",
