@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "instructions": "To open Letterboxd Mods, open your Profile tab, then press and hold the settings gear at the top. You can also press and hold the app icon and select Letterboxd Mods.",
+  "entries": [
+    {
+      "version": "3.3.0-dev.1",
+      "previousVersion": "3.2.0",
+      "pending": true,
+      "changes": [
+        "Added Detailed reviews, an optional patch to filter film and member review lists by minimum word count, sentence count, or both.",
+        "Open Reviews → Filter → Detailed reviews, or Mods → Ratings & Spoilers → Detailed reviews, to choose your limits.",
+        "Loads more reviews as needed. Use Load more reviews to keep searching when automatic loading pauses.",
+        "Changes apply when you save. Filter settings are included in Mods backup, restore, and reset.",
+        "What’s New now shows the latest 5 versions in a scrollable history, with changes listed under each version."
+      ]
+    },
+    {
+      "version": "3.2.0",
+      "previousVersion": "3.2.0-dev.6",
+      "publishedAt": "2026-12-24T03:48:01Z",
+      "releaseId": 495587622,
+      "sourceCommit": "bb59c86dd83ee3f3f785de7a2ee6d22fbb79877f",
+      "changes": [
+        "Stable release of 3.2.0-dev.6."
+      ]
+    },
+    {
+      "version": "3.2.0-dev.6",
+      "previousVersion": "3.2.0-dev.5",
+      "publishedAt": "2026-12-24T03:42:36Z",
+      "releaseId": 495583567,
+      "sourceCommit": "fa82010f1adcc7fdaecc678a0876cdac9a0103fc",
+      "changes": [
+        "Letterboxd Mods now includes list copying, app icons, smoother credits, brighter stars, and rating slider haptics.",
+        "Added Mods switches for brighter stars and rating slider haptics.",
+        "Renamed the IMDb patch to IMDb film details and shortened patch descriptions."
+      ]
+    },
+    {
+      "version": "3.2.0-dev.5",
+      "previousVersion": "3.2.0-dev.4",
+      "publishedAt": "2026-12-24T02:43:07Z",
+      "releaseId": 495534934,
+      "sourceCommit": "f4c7464427ed184f745de7a898988f8525245f56",
+      "changes": [
+        "Added support for Letterboxd 3.6.15."
+      ]
+    },
+    {
+      "version": "3.2.0-dev.4",
+      "previousVersion": "3.2.0-dev.3",
+      "publishedAt": "2026-12-22T04:37:52Z",
+      "releaseId": 492260734,
+      "sourceCommit": "0ddf03d89173007ebd489df7c5d52aa3f74a1e3c",
+      "changes": [
+        "Reorder film-page sections and detail tabs, including Where to Watch and External ratings."
+      ]
+    }
+  ]
+}

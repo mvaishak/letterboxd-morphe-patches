@@ -59,9 +59,18 @@
 ## Push and release
 
 - When asked to push, check the live dev head and review the complete diff.
-  Keep the requested What's New text. If its body changes, bump
-  `ModWelcome.BUILD` so it appears once for returning users. If the user
-  asks to leave it alone, keep both the text and marker intact.
+  What's New uses `patches/src/main/resources/morphe/whats-new.json`: show the
+  current version plus four previous Stable/Dev versions, newest first, in the
+  existing scrollable dialog. Each entry contains only changes since the
+  preceding published version, including across Stable/Dev channels. Do not
+  repeat cumulative changes since the last stable release.
+- Prepend a pending entry, retain five entries, and bump `ModWelcome.BUILD`
+  when notes change. Preserve published entries, the shared Mods instructions,
+  and the full GitHub releases link. Keep requested wording. Obtain approval of
+  the exact current entry before pushing.
+- The release generator publishes only the current entry. CI stamps the actual
+  version and clears its preview flag before building, then commits the stamped
+  history with the release metadata. Validate with the release-note Python tests.
 - Use the repo's conventional commits and release workflow. Leave generated
   release files to CI. A successful push confirms the source reached dev.
   When publication is requested, verify the release workflow, prerelease
