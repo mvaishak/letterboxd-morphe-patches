@@ -19,6 +19,15 @@
   interaction or presentation is still undecided, settle it before building
   every variant. Record new reusable patterns after the user approves them.
 
+## Keep the Feature Guide current
+
+- Update `settings/FeatureGuide.java` whenever adding a new mod or setting, or
+  changing a feature name, behavior, or entry point. Include the patch prerequisite
+  and current path in the same change. Check new features against both the public
+  patch inventory and the Mods settings, including features bundled into core Mods.
+- Treat guide coverage as a required development and release check. Keep entries
+  concise and verify instructions against the owning code before publishing.
+
 ## Build and install one useful candidate
 
 - Batch changes that can be reviewed together. Build the current tree with
