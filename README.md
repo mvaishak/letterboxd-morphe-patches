@@ -222,9 +222,9 @@ install the new patched build over your current one.
 ## Patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v3.2.0](https://github.com/mvaishak/letterboxd-morphe-patches/releases/tag/v3.2.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;13 patches total
+> **[v3.3.0-dev.1](https://github.com/mvaishak/letterboxd-morphe-patches/releases/tag/v3.3.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;14 patches total
 <details open>
-<summary>Letterboxd&nbsp;&nbsp;•&nbsp;&nbsp;13 patches</summary>
+<summary>Letterboxd&nbsp;&nbsp;•&nbsp;&nbsp;14 patches</summary>
 <br>
 
 **Supported versions:**
@@ -239,6 +239,7 @@ install the new patched build over your current one.
 | [Automatic translation](#automatic-translation) | Translate reviews and comments into your language, manually or as you scroll. |  |
 | [Custom artwork](#custom-artwork) | Choose posters, backdrops, and title logos from TMDB or image URLs. |  |
 | [Denser poster grid](#denser-poster-grid) | Reduce poster spacing for larger, closer grids. | • Grid density |
+| [Detailed reviews](#detailed-reviews) | Filter full film and member review lists by word count, sentence count, or both, with live controls and pagination. |  |
 | [Film release alerts](#film-release-alerts) | Set reminders for upcoming film releases from the film page. |  |
 | [Hide ads](#hide-ads) | Remove advertising banners throughout the app. |  |
 | [Hide sponsored content](#hide-sponsored-content) | Hide the sponsored Spotlight trailer on Home. Adjustable in Letterboxd Mods. |  |

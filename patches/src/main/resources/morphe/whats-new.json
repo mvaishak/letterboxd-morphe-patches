@@ -5,7 +5,7 @@
     {
       "version": "3.3.0-dev.1",
       "previousVersion": "3.2.0",
-      "pending": true,
+      "pending": false,
       "changes": [
         "Added Detailed reviews to filter reviews by word count, sentence count, or both.",
         "What’s New now keeps a scrollable history of the latest 5 versions."
