@@ -1,10 +1,10 @@
-# Detailed reviews only
+# Detailed reviews
 
-Select the optional **Detailed reviews only** patch. Open a film's full Reviews
-list, tap the existing **Filter** icon, then **Detailed reviews only**. Member
+Select the optional **Detailed reviews** patch. Open a film's full Reviews
+list, tap the existing **Filter** icon, then **Detailed reviews**. Member
 review lists use the same control in their native Filters screen. You can also
 open the same controls from
-**Mods → Ratings & Spoilers → Detailed reviews only**. Both entry points share the same
+**Mods → Ratings & Spoilers → Detailed reviews**. Both entry points share the same
 saved settings. Selecting the row opens a full native filter page. The
 toolbar's Save checkmark applies the draft and returns to the parent screen.
 Toolbar Back or system Back cancels it. Unsaved values survive page recreation.
@@ -71,7 +71,7 @@ addition), the established test package/signer, and an update install retaining
 app data.
 
 Native-page verification on Pixel 10a, Letterboxd Test 3.6.15 (529): opened the
-page through The Matrix → Reviews → Filter → Detailed reviews only. Confirmed
+page through The Matrix → Reviews → Filter → Detailed reviews. Confirmed
 the active OLED/accent theme, native toolbar, switch, checkmark selection rows,
 and text field. Changed the switch and method, pressed system Back, and verified
 both draft edits were discarded. Saved a switch change with the toolbar

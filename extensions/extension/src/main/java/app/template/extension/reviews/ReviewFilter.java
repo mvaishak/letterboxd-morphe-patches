@@ -168,7 +168,7 @@ public final class ReviewFilter {
             android.widget.TextView label = row.findViewById(context.getResources().getIdentifier("leftLabel", "id", context.getPackageName()));
             android.widget.TextView value = row.findViewById(context.getResources().getIdentifier("rightLabel", "id", context.getPackageName()));
             if (label == null || value == null) return;
-            label.setText("Detailed reviews only");
+            label.setText("Detailed reviews");
             value.setText(enabled() ? "On" : "Off");
             row.setFocusable(true);
             row.setOnClickListener(v -> ReviewFilterPage.open(fragment));

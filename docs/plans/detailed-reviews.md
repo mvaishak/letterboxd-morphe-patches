@@ -1,4 +1,4 @@
-# Detailed reviews only
+# Detailed reviews
 
 1. Add `reviews/ReviewFilterRules.java` and its host test. Local word/sentence
    thresholds, defaults 50 words / 3 sentences, both means AND. Unknown or

@@ -249,7 +249,7 @@ final class ModSettingsView extends ScrollView {
 
         header("Ratings & Spoilers");
         if (app.template.extension.reviews.ReviewFilter.available()) {
-            column.addView(actionRow("Detailed reviews only",
+            column.addView(actionRow("Detailed reviews",
                     "Filter by word count, sentence count, or both",
                     () -> ctx.startActivity(new Intent(ctx,
                             app.template.extension.reviews.ReviewFilterSettingsActivity.class))));

@@ -79,7 +79,7 @@ public final class ReviewFilterPage extends Fragment {
     @Override public void onViewCreated(View root, Bundle saved) {
         Context context = root.getContext();
         MaterialToolbar toolbar = root.findViewById(resource(context, "toolbar", "id"));
-        toolbar.setTitle("Review filter");
+        toolbar.setTitle("Detailed reviews");
         toolbar.inflateMenu(resource(context, "save", "menu"));
         toolbar.setNavigationOnClickListener(v -> back());
         toolbar.setOnMenuItemClickListener(item -> {
@@ -102,9 +102,9 @@ public final class ReviewFilterPage extends Fragment {
         scroll.addView(column, new ScrollView.LayoutParams(-1, -2));
 
         View toggleRow = row(column, "item_text_switcher_row");
-        label(toggleRow, "leftLabel").setText("Detailed reviews only");
+        label(toggleRow, "leftLabel").setText("Detailed reviews");
         CompoundButton toggle = toggleRow.findViewById(resource(context, "fadeWatchedSwitch", "id"));
-        toggle.setContentDescription("Detailed reviews only");
+        toggle.setContentDescription("Detailed reviews");
         if (toggle instanceof androidx.appcompat.widget.SwitchCompat) {
             int accent = 0xFF000000 | AccentPresets.previewColor(context,
                     Prefs.getString(Prefs.KEY_THEME_ACCENT, AccentPresets.defaultAccent(context)),

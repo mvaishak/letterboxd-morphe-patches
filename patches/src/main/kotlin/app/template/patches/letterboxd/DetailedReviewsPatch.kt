@@ -38,7 +38,7 @@ private val detailedReviewsResources = resourcePatch {
 
 @Suppress("unused")
 val detailedReviewsPatch = bytecodePatch(
-    name = "Detailed reviews only",
+    name = "Detailed reviews",
     description = "Filter full film and member review lists by word count, sentence count, or both, with live controls and pagination.",
     default = false,
 ) {

@@ -1,6 +1,6 @@
 # Detailed review filter in Mods
 
-1. Add a Detailed reviews only action under the existing Ratings & Spoilers section in `settings/ModSettingsView.java`, gated by the optional
+1. Add a Detailed reviews action under the existing Ratings & Spoilers section in `settings/ModSettingsView.java`, gated by the optional
    patch. It launches `reviews/ReviewFilterSettingsActivity.java`, a native-themed
    AppCompat host for the existing ReviewFilterPage and navigation graph.
    Dependencies: existing fragment/navigation/AppCompat libraries and shared Prefs.
