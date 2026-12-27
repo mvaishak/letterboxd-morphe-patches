@@ -2,10 +2,12 @@
 
 Select the optional **Detailed reviews only** patch. Open a film's full Reviews
 list, tap the existing **Filter** icon, then **Detailed reviews only**. Member
-review lists use the same control in their native Filters screen. There is no
-Mods settings entry. Selecting the row opens a full native filter page. The
-toolbar's Save checkmark applies the draft and returns to Filters; toolbar Back
-or system Back cancels it. Unsaved values survive page recreation.
+review lists use the same control in their native Filters screen. You can also
+open the same controls from
+**Mods → Ratings & Spoilers → Detailed reviews only**. Both entry points share the same
+saved settings. Selecting the row opens a full native filter page. The
+toolbar's Save checkmark applies the draft and returns to the parent screen.
+Toolbar Back or system Back cancels it. Unsaved values survive page recreation.
 
 The filter defaults to off. Enable it and choose:
 

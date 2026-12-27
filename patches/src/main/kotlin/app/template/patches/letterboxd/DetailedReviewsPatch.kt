@@ -7,6 +7,8 @@ import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.resourcePatch
+import org.w3c.dom.Element
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
@@ -16,6 +18,23 @@ private const val REVIEW_HOOK = "Lapp/template/extension/reviews/ReviewFilter;"
 private const val FRAGMENT = "Landroidx/fragment/app/Fragment;"
 private const val LIST = "Ljava/util/List;"
 private const val EVENT = "Lcom/letterboxd/letterboxd/ui/fragments/member/ListLoaderViewEvent;"
+
+private val detailedReviewsResources = resourcePatch {
+    execute {
+        document("AndroidManifest.xml").use { document ->
+            val activities = document.getElementsByTagName("activity")
+            val native = (0 until activities.length).map { activities.item(it) as Element }.single {
+                it.getAttribute("android:name") ==
+                    "com.letterboxd.letterboxd.ui.activities.filter.FilterActivity"
+            }
+            val settings = native.cloneNode(false) as Element
+            settings.setAttribute("android:name",
+                "app.template.extension.reviews.ReviewFilterSettingsActivity")
+            settings.setAttribute("android:exported", "false")
+            native.parentNode.appendChild(settings)
+        }
+    }
+}
 
 @Suppress("unused")
 val detailedReviewsPatch = bytecodePatch(
@@ -27,7 +46,7 @@ val detailedReviewsPatch = bytecodePatch(
         name = "Letterboxd", packageName = "com.letterboxd.letterboxd", apkFileType = ApkFileType.APK,
         targets = listOf(AppTarget(version = "3.6.14"), AppTarget(version = "3.6.15")),
     ))
-    dependsOn(modSettingsPatch)
+    dependsOn(modSettingsPatch, detailedReviewsResources)
     execute {
         for ((screen, observer) in listOf(
             "film/FilmReviewsFragment" to "onViewCreated\$lambda\$0",

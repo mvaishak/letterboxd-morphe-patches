@@ -29,7 +29,7 @@ import app.template.extension.settings.SurfaceColors;
 
 /** A destination inside Letterboxd's own filter navigation graph, using its native layouts. */
 public final class ReviewFilterPage extends Fragment {
-    private static final String ROUTE = "morphe/review-filter";
+    static final String ROUTE = "morphe/review-filter";
     private static final String[] MODES = {"words", "sentences", "both"};
     private boolean enabled;
     private String mode, words, sentences;
@@ -196,7 +196,7 @@ public final class ReviewFilterPage extends Fragment {
             InputMethodManager keyboard = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
             if (keyboard != null) keyboard.hideSoftInputFromWindow(view.getWindowToken(), 0);
         }
-        NavHostFragment.findNavController(this).popBackStack();
+        if (!NavHostFragment.findNavController(this).popBackStack()) requireActivity().finish();
     }
 
     private TextInputLayout number(LinearLayout column, String title, String value, String range, boolean isWords) {
