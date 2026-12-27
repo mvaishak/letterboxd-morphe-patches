@@ -24,6 +24,8 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import app.template.extension.settings.Prefs;
+import app.template.extension.settings.AccentPresets;
+import app.template.extension.settings.SurfaceColors;
 
 /** A destination inside Letterboxd's own filter navigation graph, using its native layouts. */
 public final class ReviewFilterPage extends Fragment {
@@ -103,6 +105,19 @@ public final class ReviewFilterPage extends Fragment {
         label(toggleRow, "leftLabel").setText("Detailed reviews only");
         CompoundButton toggle = toggleRow.findViewById(resource(context, "fadeWatchedSwitch", "id"));
         toggle.setContentDescription("Detailed reviews only");
+        if (toggle instanceof androidx.appcompat.widget.SwitchCompat) {
+            int accent = 0xFF000000 | AccentPresets.previewColor(context,
+                    Prefs.getString(Prefs.KEY_THEME_ACCENT, AccentPresets.defaultAccent(context)),
+                    Prefs.getString(Prefs.KEY_THEME_ACCENT_HEX, ""));
+            int neutral = SurfaceColors.secondaryText(context);
+            // The native checked tint uses a dim accent; its off tint is fixed orange.
+            // Keep the host switch/track, with the same readable selection color as Mods.
+            ((androidx.appcompat.widget.SwitchCompat) toggle).setThumbTintList(
+                    new android.content.res.ColorStateList(
+                            new int[][]{{-android.R.attr.state_enabled}, {android.R.attr.state_checked}, {}},
+                            new int[]{(neutral & 0x00FFFFFF) | 0x61000000,
+                                    AccentPresets.readableText(accent, SurfaceColors.elevated(context)), neutral}));
+        }
         toggle.setChecked(enabled);
         toggle.setOnCheckedChangeListener((button, checked) -> enabled = checked);
         toggleRow.setOnClickListener(v -> toggle.setChecked(!toggle.isChecked()));
