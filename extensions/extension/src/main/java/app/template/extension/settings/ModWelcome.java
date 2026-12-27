@@ -30,7 +30,7 @@ public final class ModWelcome {
     private ModWelcome() {}
 
     /** Bump whenever the release history changes so returning users see it once more. */
-    private static final int BUILD = 26;
+    private static final int BUILD = 27;
     private static final String KEY = "welcome_build";
 
     private static final String TITLE = "What's new";

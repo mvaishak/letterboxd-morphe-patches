@@ -7,11 +7,8 @@
       "previousVersion": "3.2.0",
       "pending": true,
       "changes": [
-        "Added Detailed reviews, an optional patch to filter film and member review lists by minimum word count, sentence count, or both.",
-        "Open Reviews → Filter → Detailed reviews, or Mods → Ratings & Spoilers → Detailed reviews, to choose your limits.",
-        "Loads more reviews as needed. Use Load more reviews to keep searching when automatic loading pauses.",
-        "Changes apply when you save. Filter settings are included in Mods backup, restore, and reset.",
-        "What’s New now shows the latest 5 versions in a scrollable history, with changes listed under each version."
+        "Added Detailed reviews to filter reviews by word count, sentence count, or both.",
+        "What’s New now keeps a scrollable history of the latest 5 versions."
       ]
     },
     {
