@@ -12,22 +12,25 @@ import android.text.style.ForegroundColorSpan;
 import android.text.style.LeadingMarginSpan;
 import android.text.style.StyleSpan;
 import android.view.View;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 
 /**
  * One-time "what's new" dialog, shown once after each patch. Injected into
  * {@code MainActivity.onResume} (not {@code onCreate}) so it fires after the splash / login flow,
  * and it is only marked seen once the user actually dismisses it.
  *
- * <p>Per release: rewrite {@link #BODY} to cover user-facing changes since the stable baseline, then
- * bump {@link #BUILD}. {@link #FOOTER} and its general releases link
- * are permanent — do not fold release notes into them.
+ * <p>Per release: prepend the changes since the preceding version to the bundled history,
+ * retain five versions, and bump {@link #BUILD}. CI stamps the actual release version.
+ * {@link #FOOTER} and its general releases link are permanent.
  */
 public final class ModWelcome {
 
     private ModWelcome() {}
 
-    /** Bump every time {@link #BODY} changes so returning users see it once more. */
-    private static final int BUILD = 24;
+    /** Bump whenever the release history changes so returning users see it once more. */
+    private static final int BUILD = 27;
     private static final String KEY = "welcome_build";
 
     private static final String TITLE = "What's new";
@@ -35,29 +38,39 @@ public final class ModWelcome {
     private static final String RELEASES_URL =
             "https://github.com/mvaishak/letterboxd-morphe-patches/releases";
 
-    // Short bullets, section name on its own line, and a blank line between sections.
-    private static final String BODY =
-            "## Letterboxd Mods update\n"
-            + "\n"
-            + "Patches and compatibility\n"
-            + "•  Letterboxd Mods now includes list copying, app icons, smoother credits, brighter stars, and optional rating slider haptics. Added support for Letterboxd 3.6.14 and 3.6.15. Fixed opening saved copies after cloning lists.\n"
-            + "\n"
-            + "Film page editor\n"
-            + "•  Preview, show, hide, and reorder sections and detail tabs. Control Where to Watch and External ratings separately.\n"
-            + "\n"
-            + "IMDb film details\n"
-            + "•  Renamed the IMDb patch to IMDb film details. Added Parents Guide with spoiler controls, Technical Specs, and Soundtrack. Search songs through YouTube, YouTube Music, Spotify, or Apple Music.\n"
-            + "\n"
-            + "Automatic translation\n"
-            + "•  Translate supported review and comment lists together, or automatically as you scroll. Choose your language under Mods → Translation.\n"
-            + "\n"
-            + "Title logos\n"
-            + "•  Choose a preferred language for TMDB logos. Filter, preview, save, or clear a custom logo for each film.\n"
-            + "\n"
-            + "Settings\n"
-            + "•  Shortened Morphe patch descriptions. Added switches for brighter stars and rating slider haptics. Improved Back navigation and explanations for disabled settings. Reopen these notes from Help & About → What's new.\n"
-            + "\n"
-            + "To open Letterboxd Mods, open your Profile tab, then press and hold the settings gear at the top. You can also press and hold the app icon and select Letterboxd Mods.";
+    private static final String HISTORY_ASSET = "morphe/whats-new.json";
+    private static volatile UpdateHistory history;
+
+    private static UpdateHistory history(Context context) throws Exception {
+        UpdateHistory value = history;
+        if (value != null) return value;
+        try (InputStream input = context.getAssets().open(HISTORY_ASSET);
+             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[4096];
+            int size;
+            while ((size = input.read(buffer)) != -1) output.write(buffer, 0, size);
+            value = UpdateHistory.parse(new String(output.toByteArray(), StandardCharsets.UTF_8));
+        }
+        history = value;
+        return value;
+    }
+
+    private static String marker(Context context) {
+        try {
+            UpdateHistory value = history(context);
+            return BUILD + ":" + value.version + (value.pending ? ":preview" : "");
+        } catch (Exception ignored) {
+            return String.valueOf(BUILD);
+        }
+    }
+
+    private static String body(Context context) {
+        try {
+            return history(context).text;
+        } catch (Exception ignored) {
+            return "Update history couldn’t be loaded. You can view all releases below.";
+        }
+    }
 
     /** Permanent closer — every release. New-to-this-version users still need this. */
     private static final String FOOTER =
@@ -79,7 +92,8 @@ public final class ModWelcome {
         try {
             if (shown || scheduled || activity == null) return;
             Prefs.load(activity);
-            if (String.valueOf(BUILD).equals(Prefs.getString(KEY, ""))) {
+            final String marker = marker(activity);
+            if (marker.equals(Prefs.getString(KEY, ""))) {
                 shown = true;
                 return;
             }
@@ -95,7 +109,7 @@ public final class ModWelcome {
                             return;
                         }
                         shown = true;
-                        show(activity, () -> Prefs.putString(KEY, String.valueOf(BUILD)));
+                        show(activity, () -> Prefs.putString(KEY, marker));
                     } catch (Throwable t) {
                         scheduled = false;
                     }
@@ -111,11 +125,12 @@ public final class ModWelcome {
      * Markdown headings are styled too. Ends with the releases footer and tappable URL.
      */
     private static CharSequence format(Context ctx) {
+        String body = body(ctx);
         try {
             float d = ctx.getResources().getDisplayMetrics().density;
             int hang = Math.round(16 * d);
 
-            String[] lines = BODY.split("\n", -1);
+            String[] lines = body.split("\n", -1);
             SpannableStringBuilder sb = new SpannableStringBuilder();
             for (int i = 0; i < lines.length; i++) {
                 String line = lines[i];
@@ -160,7 +175,7 @@ public final class ModWelcome {
             }, linkStart, sb.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
             return sb;
         } catch (Throwable t) {
-            return BODY + "\n\n" + FOOTER;
+            return body + "\n\n" + FOOTER;
         }
     }
 }

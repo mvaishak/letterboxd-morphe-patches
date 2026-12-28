@@ -33,6 +33,14 @@ private const val LABEL_STRING = "morphe_mod_settings"
  */
 internal val modSettingsResourcePatch = resourcePatch {
     execute {
+        val history = checkNotNull(object {}.javaClass.getResourceAsStream("/morphe/whats-new.json")) {
+            "Missing bundled What’s New history"
+        }.use { it.readBytes() }
+        get("assets/morphe/whats-new.json", copy = false).apply {
+            parentFile.mkdirs()
+            writeBytes(history)
+        }
+
         document("res/values/strings.xml").use { document ->
             val resources = document.documentElement
             val already = document.getElementsByTagName("string").let { nodes ->

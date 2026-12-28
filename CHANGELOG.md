@@ -1,3 +1,13 @@
+## [3.3.0-dev.1](https://github.com/mvaishak/letterboxd-morphe-patches/compare/v3.2.0...v3.3.0-dev.1)
+
+•  Added Detailed reviews to filter reviews by word count, sentence count, or both.
+•  What’s New now keeps a scrollable history of the latest 5 versions.
+
+To open Letterboxd Mods, open your Profile tab, then press and hold the settings gear at the top. You can also press and hold the app icon and select Letterboxd Mods.
+
+**View all releases (Stable & Dev):**
+https://github.com/mvaishak/letterboxd-morphe-patches/releases
+
 ## [3.2.0](https://github.com/mvaishak/letterboxd-morphe-patches/compare/v3.1.1...v3.2.0)
 
 Patches and compatibility
